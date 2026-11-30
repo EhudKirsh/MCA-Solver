@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="CorrelationSVG" role="img" viewBox="0 0 500 500">
+					<style>
+						text{ font-family:Arial,sans-serif; font-size:12px }
+						.Axis{ stroke:purple; stroke-width:1 }
+						.EqualityLine{ stroke:gold; stroke-width:1; stroke-dasharray:5 5 }
+						.BestFitLine{ stroke-width:2 }
+						.PointGuide{ stroke:purple; stroke-width:1; stroke-dasharray:3 3; visibility:hidden }
+						.PointValue{ visibility:hidden }
+						circle{ fill:purple; cursor:pointer }
+						circle:hover{ fill:aqua; stroke:black; stroke-width:2 }
+						circle:is(:focus,.PointFocus){ fill:yellowgreen; stroke:black; stroke-width:2; outline:none }
+						.XAxisLabel,.YAxisLabel{ font-weight:normal }
+					</style>
+					<line x1="45" y1="45" x2="45" y2="455" class="Axis"/>
+					<line x1="45" y1="455" x2="475" y2="455" class="Axis"/>
+					<line x1="45" y1="455" x2="475" y2="45" class="EqualityLine"/>
+
+					<text id="CorrelationHoverLabel" x="8" y="18" text-anchor="start"/>
+					<text id="CorrelationBestFitLabel" x="260" y="18" text-anchor="middle" style="fill: green;">Pearson's r: 0.24 | Best fit line: y = 0.18x + 0.38</text>
+					<text x="492" y="18" text-anchor="end" fill="gold">y=x</text>
+
+					<text x="45" y="471" text-anchor="middle">0.0</text> <text x="88" y="471" text-anchor="middle">0.1</text>
+					<text x="131" y="471" text-anchor="middle">0.2</text> <text x="174" y="471" text-anchor="middle">0.3</text>
+					<text x="217" y="471" text-anchor="middle">0.4</text> <text x="260" y="471" text-anchor="middle">0.5</text>
+					<text x="303" y="471" text-anchor="middle">0.6</text> <text x="346" y="471" text-anchor="middle">0.7</text>
+					<text x="389" y="471" text-anchor="middle">0.8</text> <text x="432" y="471" text-anchor="middle">0.9</text>
+					<text x="475" y="471" text-anchor="middle">1.0</text>
+
+					<text x="39" y="459" text-anchor="end">0.0</text> <text x="39" y="418" text-anchor="end">0.1</text>
+					<text x="39" y="377" text-anchor="end">0.2</text> <text x="39" y="336" text-anchor="end">0.3</text>
+					<text x="39" y="295" text-anchor="end">0.4</text> <text x="39" y="254" text-anchor="end">0.5</text>
+					<text x="39" y="213" text-anchor="end">0.6</text> <text x="39" y="172" text-anchor="end">0.7</text>
+					<text x="39" y="131" text-anchor="end">0.8</text> <text x="39" y="90" text-anchor="end">0.9</text>
+					<text x="39" y="49" text-anchor="end">1.0</text>
+
+					<text id="CorrelationXAxisLabel" class="XAxisLabel" x="260" y="490" text-anchor="middle">Tap Water Quality</text>
+					<text id="CorrelationYAxisLabel" class="YAxisLabel" x="17" y="250" text-anchor="middle" transform="rotate(-90 17 250)">Source Water Quality</text>
+
+					<line id="CorrelationXGuide" class="PointGuide" style="visibility: hidden;"/> <line id="CorrelationYGuide" class="PointGuide" style="visibility: hidden;"/>
+					<text id="CorrelationXValue" class="PointValue" y="445" text-anchor="middle" style="visibility: hidden;"/>
+					<text id="CorrelationYValue" class="PointValue" x="51" text-anchor="start" style="visibility: hidden;"/>
+					<g id="CorrelationSVGContents"><line x1="45" y1="300.60095516578303" x2="475" y2="227.86698272160402" class="BestFitLine" stroke="green"/><circle cx="475" cy="381.2" r="5" tabindex="0" focusable="true" data-name="Amsterdam, Holland" data-x-value="1" data-y-value="0.18" data-raw-x="100" data-raw-y="0.32"/><circle cx="161.10000000000002" cy="426.3" r="5" tabindex="0" focusable="true" data-name="Bahrain" data-x-value="0.27" data-y-value="0.07" data-raw-x="27" data-raw-y="0.27"/><circle cx="475" cy="168" r="5" tabindex="0" focusable="true" data-name="Berlin, Germany" data-x-value="1" data-y-value="0.7" data-raw-x="100" data-raw-y="0.55"/><circle cx="475" cy="434.5" r="5" tabindex="0" focusable="true" data-name="Brussels, Belgium" data-x-value="1" data-y-value="0.05" data-raw-x="100" data-raw-y="0.26"/><circle cx="475" cy="147.5" r="5" tabindex="0" focusable="true" data-name="Copenhagen, Denmark" data-x-value="1" data-y-value="0.75" data-raw-x="100" data-raw-y="0.57"/><circle cx="221.29999999999998" cy="184.39999999999998" r="5" tabindex="0" focusable="true" data-name="Dallas, Texas" data-x-value="0.41" data-y-value="0.66" data-raw-x="41" data-raw-y="0.53"/><circle cx="272.9" cy="446.8" r="5" tabindex="0" focusable="true" data-name="Doha, Qatar" data-x-value="0.53" data-y-value="0.02" data-raw-x="53" data-raw-y="0.25"/><circle cx="45" cy="250" r="5" tabindex="0" focusable="true" data-name="Dubai, UAE" data-x-value="0" data-y-value="0.5" data-raw-x="0" data-raw-y="0.46"/><circle cx="397.59999999999997" cy="278.7" r="5" tabindex="0" focusable="true" data-name="Hong Kong" data-x-value="0.82" data-y-value="0.43" data-raw-x="82" data-raw-y="0.43"/><circle cx="186.9" cy="110.60000000000002" r="5" tabindex="0" focusable="true" data-name="Houston, Texas" data-x-value="0.33" data-y-value="0.84" data-raw-x="33" data-raw-y="0.61"/><circle cx="45" cy="373" r="5" tabindex="0" focusable="true" data-name="Kuwait City, Kuwait" data-x-value="0" data-y-value="0.2" data-raw-x="0" data-raw-y="0.33"/><circle cx="410.5" cy="360.7" r="5" tabindex="0" focusable="true" data-name="London, England" data-x-value="0.85" data-y-value="0.23" data-raw-x="85" data-raw-y="0.34"/><circle cx="139.6" cy="168" r="5" tabindex="0" focusable="true" data-name="Los Angeles, California" data-x-value="0.22" data-y-value="0.7" data-raw-x="22" data-raw-y="0.55"/><circle cx="397.59999999999997" cy="192.60000000000002" r="5" tabindex="0" focusable="true" data-name="Manchester, England" data-x-value="0.82" data-y-value="0.64" data-raw-x="82" data-raw-y="0.52"/><circle cx="397.59999999999997" cy="45" r="5" tabindex="0" focusable="true" data-name="Melbourne, Australia" data-x-value="0.82" data-y-value="1" data-raw-x="82" data-raw-y="0.68"/><circle cx="45" cy="455" r="5" tabindex="0" focusable="true" data-name="Mexico City, Mexico" data-x-value="0" data-y-value="0" data-raw-x="0" data-raw-y="0.24"/><circle cx="96.6" cy="192.60000000000002" r="5" tabindex="0" focusable="true" data-name="Paris, France" data-x-value="0.12" data-y-value="0.64" data-raw-x="12" data-raw-y="0.52"/><circle cx="45" cy="381.2" r="5" tabindex="0" focusable="true" data-name="Riyadh, Saudi Arabia" data-x-value="0" data-y-value="0.18" data-raw-x="0" data-raw-y="0.32"/><circle cx="346" cy="213.10000000000002" r="5" tabindex="0" focusable="true" data-name="Rome, Italy" data-x-value="0.7" data-y-value="0.59" data-raw-x="70" data-raw-y="0.5"/><circle cx="45" cy="344.3" r="5" tabindex="0" focusable="true" data-name="Shanghai, China" data-x-value="0" data-y-value="0.27" data-raw-x="0" data-raw-y="0.36"/><circle cx="475" cy="204.9" r="5" tabindex="0" focusable="true" data-name="Singapore" data-x-value="1" data-y-value="0.61" data-raw-x="100" data-raw-y="0.51"/><circle cx="440.6" cy="184.39999999999998" r="5" tabindex="0" focusable="true" data-name="Taipei, Taiwan" data-x-value="0.92" data-y-value="0.66" data-raw-x="92" data-raw-y="0.53"/><circle cx="397.59999999999997" cy="213.10000000000002" r="5" tabindex="0" focusable="true" data-name="Toronto, Canada  " data-x-value="0.82" data-y-value="0.59" data-raw-x="82" data-raw-y="0.5"/><circle cx="169.7" cy="118.80000000000001" r="5" tabindex="0" focusable="true" data-name="Washington DC" data-x-value="0.29" data-y-value="0.82" data-raw-x="29" data-raw-y="0.6"/></g>
+				<script>
+					{
+						const SVG=document.currentScript.ownerSVGElement
+						,Contents=SVG.querySelector('#CorrelationSVGContents')
+						,HoverLabel=SVG.querySelector('#CorrelationHoverLabel')
+						,XGuide=SVG.querySelector('#CorrelationXGuide')
+						,YGuide=SVG.querySelector('#CorrelationYGuide')
+						,XValue=SVG.querySelector('#CorrelationXValue')
+						,YValue=SVG.querySelector('#CorrelationYValue')
+						,ShowPoint=Circle=&gt;{
+							const X=Circle.getAttribute('cx'),Y=Circle.getAttribute('cy')
+							HoverLabel.textContent=Circle.dataset.name
+							XGuide.setAttribute('x1',X)
+							XGuide.setAttribute('y1',Y)
+							XGuide.setAttribute('x2',X)
+							XGuide.setAttribute('y2',455)
+							YGuide.setAttribute('x1',45)
+							YGuide.setAttribute('y1',Y)
+							YGuide.setAttribute('x2',X)
+							YGuide.setAttribute('y2',Y)
+							XValue.setAttribute('x',X)
+							XValue.textContent=`${Circle.dataset.xValue} (${Circle.dataset.rawX})`
+							YValue.setAttribute('y',Number(Y)-5)
+							YValue.textContent=`${Circle.dataset.yValue} (${Circle.dataset.rawY})`
+							XGuide.style.visibility=YGuide.style.visibility='visible'
+							XValue.style.visibility=YValue.style.visibility='visible'
+						}
+						,ClearPoint=()=&gt;{
+							HoverLabel.textContent=''
+							XGuide.style.visibility=YGuide.style.visibility='hidden'
+							XValue.style.visibility=YValue.style.visibility='hidden'
+						}
+						,FocusedPoint=()=&gt;Contents.querySelector('circle:focus')
+						,Point=Target=&gt;Target.closest?.('circle')
+						,ShowFocusedPoint=()=&gt;{
+							const Circle=FocusedPoint()
+							Circle?ShowPoint(Circle):ClearPoint()
+						}
+						Contents.addEventListener('pointerover',Event=&gt;{
+							const Circle=Point(Event.target)
+							Circle&amp;&amp;ShowPoint(Circle)
+						})
+						Contents.addEventListener('pointerout',Event=&gt;{
+							const Circle=Point(Event.target)
+							if(!Circle||Circle.contains(Event.relatedTarget))return
+							ShowFocusedPoint()
+						})
+						Contents.addEventListener('focusin',Event=&gt;{
+							const Circle=Point(Event.target)
+							Circle&amp;&amp;ShowPoint(Circle)
+						})
+						Contents.addEventListener('focusout',()=&gt;setTimeout(ShowFocusedPoint))
+						Contents.addEventListener('pointerdown',Event=&gt;{
+							const Circle=Point(Event.target)
+							if(!Circle)return
+							Event.preventDefault()
+							Circle.focus()
+							ShowPoint(Circle)
+						})
+						SVG.addEventListener('pointerdown',Event=&gt;{
+							if(Point(Event.target))return
+							FocusedPoint()?.blur()
+							ClearPoint()
+						})
+					}
+				</script></svg>

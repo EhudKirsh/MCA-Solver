@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="ComparisonSVG" role="img" viewBox="0 0 500 500">
+						<style>
+							text{font-family:Arial,sans-serif;font-size:12px}
+							.Axis{stroke:purple;stroke-width:1}
+							.EqualityLine{stroke:gold;stroke-width:1;stroke-dasharray:5 5}
+							.BestFitLine{stroke-width:2}
+							.PointGuide{stroke:purple;stroke-width:1;stroke-dasharray:3 3;visibility:hidden}
+							.PointValue{visibility:hidden}
+							circle{fill:purple;cursor:pointer}
+							circle:hover{fill:aqua;stroke:black;stroke-width:2}
+							circle:is(:focus,.PointFocus){fill:yellowgreen;stroke:black;stroke-width:2;outline:none}
+							.XAxisLabel,.YAxisLabel{font-weight:normal}
+						</style>
+						<line x1="45" y1="45" x2="45" y2="455" class="Axis"/>
+						<line x1="45" y1="455" x2="475" y2="455" class="Axis"/>
+						<line x1="45" y1="455" x2="475" y2="45" class="EqualityLine"/>
+						<text id="ComparisonHoverLabel" x="8" y="18" text-anchor="start"/>
+						<text id="ComparisonBestFitLabel" x="260" y="18" text-anchor="middle" style="fill: red;">Pearson's r: 0.61 | Best fit line: y = 0.40x + 38.07</text>
+						<text x="492" y="18" text-anchor="end" fill="gold">y=x</text>
+
+						<text x="45" y="471" text-anchor="middle">0</text>
+						<text x="88" y="471" text-anchor="middle">10</text>
+						<text x="131" y="471" text-anchor="middle">20</text>
+						<text x="174" y="471" text-anchor="middle">30</text>
+						<text x="217" y="471" text-anchor="middle">40</text>
+						<text x="260" y="471" text-anchor="middle">50</text>
+						<text x="303" y="471" text-anchor="middle">60</text>
+						<text x="346" y="471" text-anchor="middle">70</text>
+						<text x="389" y="471" text-anchor="middle">80</text>
+						<text x="432" y="471" text-anchor="middle">90</text>
+						<text x="475" y="471" text-anchor="middle">100</text>
+
+						<text x="39" y="459" text-anchor="end">0</text>
+						<text x="39" y="418" text-anchor="end">10</text>
+						<text x="39" y="377" text-anchor="end">20</text>
+						<text x="39" y="336" text-anchor="end">30</text>
+						<text x="39" y="295" text-anchor="end">40</text>
+						<text x="39" y="254" text-anchor="end">50</text>
+						<text x="39" y="213" text-anchor="end">60</text>
+						<text x="39" y="172" text-anchor="end">70</text>
+						<text x="39" y="131" text-anchor="end">80</text>
+						<text x="39" y="90" text-anchor="end">90</text>
+						<text x="39" y="49" text-anchor="end">100</text>
+
+						<text id="ComparisonXAxisLabel" class="XAxisLabel" x="260" y="490" text-anchor="middle">2026 Water Supply Vulnerabilities Index<tspan dx="4">(WSVI)</tspan></text>
+						<text id="ComparisonYAxisLabel" class="YAxisLabel" x="17" y="250" text-anchor="middle" transform="rotate(-90 17 250)">2016 Arcadis Resiliency</text>
+						<line id="ComparisonXGuide" class="PointGuide" style="visibility: hidden;"/>
+						<line id="ComparisonYGuide" class="PointGuide" style="visibility: hidden;"/>
+						<text id="ComparisonXValue" class="PointValue" y="445" text-anchor="middle" style="visibility: hidden;"/>
+						<text id="ComparisonYValue" class="PointValue" x="51" text-anchor="start" style="visibility: hidden;"/>
+						<g id="ComparisonSVGContents"><line x1="45" y1="298.9020613343006" x2="475" y2="134.6075338639984" class="BestFitLine" stroke="red"/><circle cx="426.1479832335113" cy="45" r="5" tabindex="0" focusable="true" data-name="Amsterdam, Holland" data-x-value="88.6" data-y-value="100.0" data-current="0.6850746227344692" data-comparison="12.6"/><circle cx="334.7987737179639" cy="110.07936507936506" r="5" tabindex="0" focusable="true" data-name="Berlin, Germany" data-x-value="67.4" data-y-value="84.1" data-current="0.5208837362576669" data-comparison="10.6"/><circle cx="286.85530721865734" cy="145.8730158730159" r="5" tabindex="0" focusable="true" data-name="Brussels, Belgium" data-x-value="56.2" data-y-value="75.4" data-current="0.43471024546295733" data-comparison="9.5"/><circle cx="475" cy="84.04761904761904" r="5" tabindex="0" focusable="true" data-name="Copenhagen, Denmark" data-x-value="100.0" data-y-value="90.5" data-current="0.7728811399622316" data-comparison="11.4"/><circle cx="313.41476879658387" cy="256.5079365079365" r="5" tabindex="0" focusable="true" data-name="Dallas, Texas" data-x-value="62.4" data-y-value="48.4" data-current="0.4824481685818664" data-comparison="6.1"/><circle cx="167.72799363117593" cy="246.74603174603172" r="5" tabindex="0" focusable="true" data-name="Doha, Qatar" data-x-value="28.5" data-y-value="50.8" data-current="0.22059105028590875" data-comparison="6.4"/><circle cx="131.82189663501936" cy="243.49206349206347" r="5" tabindex="0" focusable="true" data-name="Dubai, UAE" data-x-value="20.2" data-y-value="51.6" data-current="0.15605350336036464" data-comparison="6.5"/><circle cx="268.64476884428075" cy="282.53968253968253" r="5" tabindex="0" focusable="true" data-name="Hong Kong" data-x-value="52.0" data-y-value="42.1" data-current="0.401978660211529" data-comparison="5.3"/><circle cx="309.09492551552455" cy="250" r="5" tabindex="0" focusable="true" data-name="Houston, Texas" data-x-value="61.4" data-y-value="50.0" data-current="0.4746836909085564" data-comparison="6.3"/><circle cx="278.9661618198945" cy="158.8888888888889" r="5" tabindex="0" focusable="true" data-name="London, England" data-x-value="54.4" data-y-value="72.2" data-current="0.42053031130220475" data-comparison="9.1"/><circle cx="207.04176696797407" cy="344.3650793650794" r="5" tabindex="0" focusable="true" data-name="Los Angeles, California" data-x-value="37.7" data-y-value="27.0" data-current="0.29125354785047" data-comparison="3.4"/><circle cx="427.5227849425903" cy="152.38095238095235" r="5" tabindex="0" focusable="true" data-name="Manchester, England" data-x-value="89.0" data-y-value="73.8" data-current="0.6875456885766436" data-comparison="9.3"/><circle cx="339.42756001498446" cy="197.93650793650795" r="5" tabindex="0" focusable="true" data-name="Melbourne, Australia" data-x-value="68.5" data-y-value="62.7" data-current="0.5292035074899525" data-comparison="7.9"/><circle cx="76.36342035673935" cy="207.6984126984127" r="5" tabindex="0" focusable="true" data-name="Mexico City, Mexico" data-x-value="7.3" data-y-value="60.3" data-current="0.05637254901960784" data-comparison="7.6"/><circle cx="269.891732106722" cy="188.1746031746032" r="5" tabindex="0" focusable="true" data-name="Paris, France" data-x-value="52.3" data-y-value="65.1" data-current="0.4042199494854049" data-comparison="8.2"/><circle cx="165.20739443987833" cy="305.31746031746036" r="5" tabindex="0" focusable="true" data-name="Riyadh, Saudi Arabia" data-x-value="28.0" data-y-value="36.5" data-current="0.21606053034089018" data-comparison="4.6"/><circle cx="261.05072380286896" cy="246.74603174603172" r="5" tabindex="0" focusable="true" data-name="Rome, Italy" data-x-value="50.2" data-y-value="50.8" data-current="0.3883291388428526" data-comparison="6.4"/><circle cx="132.58154669945807" cy="243.49206349206347" r="5" tabindex="0" focusable="true" data-name="Shanghai, China" data-x-value="20.4" data-y-value="51.6" data-current="0.15741889686681995" data-comparison="6.5"/><circle cx="439.6065655720854" cy="217.46031746031744" r="5" tabindex="0" focusable="true" data-name="Singapore" data-x-value="91.8" data-y-value="57.9" data-current="0.7092650517114755" data-comparison="7.3"/><circle cx="473.8003479389511" cy="149.1269841269841" r="5" tabindex="0" focusable="true" data-name="Toronto, Canada  " data-x-value="99.7" data-y-value="74.6" data-current="0.7707248877471119" data-comparison="9.4"/><circle cx="394.22077498381054" cy="201.19047619047618" r="5" tabindex="0" focusable="true" data-name="Washington DC" data-x-value="81.2" data-y-value="61.9" data-current="0.6276887224836779" data-comparison="7.8"/></g>
+					<script>
+				{
+					const SVG=document.currentScript.ownerSVGElement
+						,Contents=SVG.querySelector('#ComparisonSVGContents')
+						,HoverLabel=SVG.querySelector('#ComparisonHoverLabel')
+						,XGuide=SVG.querySelector('#ComparisonXGuide')
+						,YGuide=SVG.querySelector('#ComparisonYGuide')
+						,XValue=SVG.querySelector('#ComparisonXValue')
+						,YValue=SVG.querySelector('#ComparisonYValue')
+						,ShowPoint=Circle=&gt;{
+							const X=Circle.getAttribute('cx'),Y=Circle.getAttribute('cy')
+							HoverLabel.textContent=Circle.dataset.name
+							XGuide.setAttribute('x1',X)
+							XGuide.setAttribute('y1',Y)
+							XGuide.setAttribute('x2',X)
+							XGuide.setAttribute('y2',455)
+							YGuide.setAttribute('x1',45)
+							YGuide.setAttribute('y1',Y)
+							YGuide.setAttribute('x2',X)
+							YGuide.setAttribute('y2',Y)
+							XValue.setAttribute('x',X)
+							XValue.textContent=`${Circle.dataset.xValue} (${Circle.dataset.current})`
+							YValue.setAttribute('y',Number(Y)-5)
+							YValue.textContent=`${Circle.dataset.yValue} (${Circle.dataset.comparison})`
+							XGuide.style.visibility=YGuide.style.visibility='visible'
+							XValue.style.visibility=YValue.style.visibility='visible'
+						}
+						,ClearPoint=()=&gt;{
+							HoverLabel.textContent=''
+							XGuide.style.visibility=YGuide.style.visibility='hidden'
+							XValue.style.visibility=YValue.style.visibility='hidden'
+						}
+						,FocusedPoint=()=&gt;Contents.querySelector('circle:focus')
+						,Point=Target=&gt;Target.closest?.('circle')
+						,ShowFocusedPoint=()=&gt;{
+							const Circle=FocusedPoint()
+							Circle?ShowPoint(Circle):ClearPoint()
+						}
+					Contents.addEventListener('pointerover',Event=&gt;{
+						const Circle=Point(Event.target)
+						Circle&amp;&amp;ShowPoint(Circle)
+					})
+					Contents.addEventListener('pointerout',Event=&gt;{
+						const Circle=Point(Event.target)
+						if(!Circle||Circle.contains(Event.relatedTarget))return
+						ShowFocusedPoint()
+					})
+					Contents.addEventListener('focusin',Event=&gt;{
+						const Circle=Point(Event.target)
+						Circle&amp;&amp;ShowPoint(Circle)
+					})
+					Contents.addEventListener('focusout',()=&gt;setTimeout(ShowFocusedPoint))
+					Contents.addEventListener('pointerdown',Event=&gt;{
+						const Circle=Point(Event.target)
+						if(!Circle)return
+						Event.preventDefault()
+						Circle.focus()
+						ShowPoint(Circle)
+					})
+					SVG.addEventListener('pointerdown',Event=&gt;{
+						if(Point(Event.target))return
+						FocusedPoint()?.blur()
+						ClearPoint()
+					})
+				}
+			</script></svg>
