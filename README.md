@@ -11,7 +11,7 @@ The Multi-Criteria Analysis (MCA) Solver is a self-contained offline web app for
 	</ul>
 	<li><ins>Correlations:</ins> Correlate criteria and indices with Pearson's r or Spearman's ρ. The correlations are plotted in a normalised graph. The criteria correlations are presented in a square matrix.</li>
 	<li><ins>± Uncertainties:</ins> Optional. Each can be manually inserted or auto-generated. They are plotted on the bar chart with the scores.</li>
-	<li><ins>Interactive SVG Charts:</ins> Both the correlation graphs and the scores and uncertainties bar chart are interactive SVGs.
+	<li><ins>📈📊 Interactive SVG Charts:</ins> Both the correlation graphs and the scores and uncertainties bar chart are interactive SVGs.
     <br>It's possible to focus or hover on points and bars to read their data, including when exporting these diagrams as <code>.svg</code> files.</li>
 	<li><ins>Shows the working for validation:</ins> Presents a table of normalised </li>
 	<li><ins>💾🔄 No 'Run' and 'Save' buttons:</ins> Auto-runs and auto-saves.</li>
