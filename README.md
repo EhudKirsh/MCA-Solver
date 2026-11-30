@@ -9,15 +9,13 @@ The Multi-Criteria Analysis (MCA) Solver is a self-contained offline web app for
 		<li><ins>Weighting Methods:</ins> All-Equal, Manual Assignment, AHP, Standard Deviation and Entropy.</li>
 		<li><ins>Aggregating methods:</ins> WSM, WPM, PROMETHEE I & II.</li>
 	</ul>
-	<li><ins>Correlations:</ins> Correlate criteria and indices with Pearson's r or Spearman's ρ. The correlations are plotted in a normalised graph.
-    <br>The criteria correlations are presented in a square matrix.</li>
+	<li><ins>Correlations:</ins> Correlate criteria and indices with Pearson's r or Spearman's ρ. The correlations are plotted in a normalised graph. The criteria correlations are presented in a square matrix.</li>
 	<li><ins>± Uncertainties:</ins> Optional. Each can be manually inserted or auto-generated. They are plotted on the bar chart with the scores.</li>
 	<li><ins>Interactive SVG Charts:</ins> Both the correlation graphs and the scores and uncertainties bar chart are interactive SVGs.
     <br>It's possible to focus or hover on points and bars to read their data, including when exporting these diagrams as <code>.svg</code> files.</li>
 	<li><ins>Shows the working for validation:</ins> Presents a table of normalised </li>
 	<li><ins>💾🔄 No 'Run' and 'Save' buttons:</ins> Auto-runs and auto-saves.</li>
-	<li><ins>Synced input fields:</ins> Changing the name of any criterion or case study automatically updates it everywhere in the app.
-    <br>Updating a numerator or denominator in an AHP matrix syncs its mirrored number on the other side of the diagonal.</li>
+	<li><ins>Synced input fields:</ins> Changing the name of any criterion or case study automatically updates it everywhere in the app. Updating a numerator or denominator in an AHP matrix syncs its mirrored number on the other side of the diagonal.</li>
 	<li><ins>📁 Import & Export data:</ins> The user inputs and the generated outputs by the MCA Solver can be exported and imported as <code>.tsv</code>, <code>.csv</code> and <code>.json</code>.</li>
 	<li><ins>Demos:</ins> Features a dropdown list of examples of MCA indices from the literature, including of the tables, graphs and bar charts shown below.</li>
 </ul>
