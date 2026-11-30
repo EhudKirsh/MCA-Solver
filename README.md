@@ -1,4 +1,4 @@
-# MCA-Solver
+# Multi-Criteria Analysis (MCA) Solver
 The Multi-Criteria Analysis (MCA) Solver is a self-contained offline web app for computing MCA indices.
 <br>Feel free to check it out here at GitHub Pages before deciding on downloading it.
 
@@ -19,7 +19,7 @@ The Multi-Criteria Analysis (MCA) Solver is a self-contained offline web app for
 	<li><ins>Demos:</ins> Features a dropdown list of examples of MCA indices from the literature, including of the tables, graphs and bar charts shown below.</li>
 </ul>
 
-# Highlight Screenshots from the MCA Solver:
+# Highlight screenshots from the MCA Solver:
 
 ## AHP
 <img src="images/AHP.png" width='95%' alt='- This is an alt text for a missing AHP.png -'>
