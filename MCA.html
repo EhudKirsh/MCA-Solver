@@ -1,0 +1,565 @@
+<!DOCTYPE html><html lang='en'>
+	<!--
+		MCA Solver
+		Copyright © 2026 Ehud Kirsh
+
+		This program is free software: you can redistribute it and/or modify it
+		under the terms of the GNU General Public License, version 3.
+
+		This program is distributed in the hope that it will be useful, but
+		WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+		or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+		for more details.
+
+		SPDX-License-Identifier: GPL-3.0-only
+	-->
+	<head>
+		<meta charset='utf-8'>
+		<title>MCA Solver</title>
+		<meta http-equiv='Content-Security-Policy' content="connect-src 'none'; img-src data: blob:; font-src 'none'; media-src 'none'; worker-src 'none'; 
+			manifest-src 'none'; form-action 'none'; base-uri 'none'
+		"> <!-- Sandboxes this .html and blocks all of its LAN and WAN network connectivity. This has to be here at the start before any CSS, SVG or JS.
+			To be hermetic, every CSS, SVG and JS that the .html uses needs to be embedded as <style>, <svg> and <script> rather than be separate files.
+			These need to be commented out to not cause errors when purposefully using external .css, .svg and .js files:
+			default-src 'none'; child-src 'none'; frame-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'
+		-->
+		<link rel='icon'type='image/svg+xml'href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' 
+			height='64' rx='12' fill='purple'/%3E%3Cpath d='M32 11v36M18 47h28M13 21h38' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Cpath 
+				d='M13 21 7 36h12zM51 21 45 36h12z' fill='gold' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+			<!-- ⚖ A balance scale makes sense to symbolise MCA due to having multiple weights, not just one other tools that measure weight do. E.g.
+				platform scale, physician scale, bathroom scale, kitchen scale, hanging/spring scale, etc.
+				Hopefully this won't conflict much with a balance scale often symbolizing the justice system.
+			-->
+		<link rel='stylesheet' href='Style.css'>
+		<link rel='stylesheet' href='MCA.css'>
+		<meta name='viewport'content='width=device-width,initial-scale=1'> <!-- This improves performance according to the Lighthouse web extension -->
+		<meta name='description'content='An MCA Solver'> <!-- Also needed by the Lighthouse web extension for a perfect 100% score -->
+	</head>
+	<body><main>
+		<div id='AppHeading'><h1>Multi-Criteria Analysis (MCA) Solver</h1><span>v1.0.0</span></div>
+		<h2>User Inputs</h2>
+			<h3>Index (optional)</h3>
+			Load up example demos and case studies:
+			<input id='Demos'class='DropdownFilter'autocomplete='off'>
+			<div class='DropdownDIV'>
+				<p>2026 Water Supply Vulnerabilities Index (WSVI)</p>
+				<p>2026 WSVI - Source Water Quality sub-index</p>
+				<p>2026 WSVI - Tap Water Quality sub-index</p>
+				<p>2020 AHP & PROMETHEE</p>
+				<p>2020 AHP & WPM</p>
+				<p>2017 Manual Weights & WSM</p>
+			</div>
+			<br>
+			<button type='button'id='ImportButton'>📁 Open an index from .tsv, .csv or .json</button>
+			<input type='file'id='ImportFile'accept='.tsv,.csv,.json'hidden>
+			<!-- May Do: use these emojis 📤📥 instead of 📁💾 or on top of them. -->
+			<button type='button'id='Export-TSV'>💾 Save this index as .tsv</button>
+			<button type='button'id='Export-CSV'>💾 Save this index as .csv</button>
+			<button type='button'id='Export-JSON'>💾 Save this index as .json</button>
+			<!-- May Do: Stop the export buttons from shaking or reloading/refreshing the page whenever they're clicked and when they save. -->
+			<!-- May Do: Combine the 3 export buttons and choose the file format in the OS file manager popup window. -->
+			<!-- May Do: Import data from a .svg graph, since it already has most of the data. -->
+			<!-- <button id='🖨️'></button> --> <!-- May Do: enable some print functionality that's better than the default Ctrl+P -->
+			<br><br><u>Data formats:</u> TSV is recommended for compact spreadsheet-compatible files. CSV offers wider compatibility, but can add a bit of byte size over TSV when using commas which will require quotation marks escape characters.
+			<br>JSON is heavier than both TSV and CSV in byte size, but it is the format of localStorage which is useful for backups, DevTools editing and creating demos.
+
+			<br><p id='CSV Explanation' class='ButtonHoverableMessage'>Exports all saved MCA inputs as UTF-8 tabular data. Tabs, commas, quotation marks and line breaks inside values are preserved using quotation marks.</p>
+
+			<br><button type='button'id='Reset-App-Button'>🔄 Reset the app to default</button><br><br>
+			Index Title: <input type='text'id='Title'placeholder='Comparison Title'>
+			<br><br>Index Description:<textarea placeholder='Comparison Description'id='Description'cols='80'></textarea>
+
+			<h3>Case Studies Specifications/Statistics</h3>
+				&ensp;Number of Criteria: <input id='CriteriaNum' type='number' min=2 max=32 value=4> 
+				<div class='SliderControls'>
+					<input type='range' id='CriteriaSlider' min=2 max=32 value=4>
+					<button class='➖'onclick="const S=gEBID('CriteriaNum');--S.value;S.dispatchEvent(new Ev('input'))"></button>
+					<button class='➕'onclick="const S=gEBID('CriteriaNum');++S.value;S.dispatchEvent(new Ev('input'))"></button>
+					&emsp;&emsp;&emsp;&emsp;&emsp;<button id='DeleteCriteriaButton'>Delete All Criteria Names</button>
+				</div>
+
+				&ensp;Number of Case Studies: <input id='AlternativesNum' type='number' min=1 max=32 value=4>
+				<div class='SliderControls'>
+					<input type='range' id='AlternativesSlider' min=1 max=32 value=4>
+					<button class='➖'onclick="const S=gEBID('AlternativesNum');--S.value;S.dispatchEvent(new Ev('input'))"></button>
+					<button class='➕'onclick="const S=gEBID('AlternativesNum');++S.value;S.dispatchEvent(new Ev('input'))"></button>
+					&emsp;&emsp;&emsp;&emsp;&emsp;<button id='DeleteAlternativesButton'>Delete All Case Studies Names</button>
+				</div>
+
+				<button id='DeleteScoresButton'>Delete All Scores</button>
+				<button id='AutoGenerateBestAndWorstScores'>Auto Generate Best & Worst Thresholds</button>
+				<br>
+				<label id='UncertaintiesLabel' for='UncertaintiesBox'>Use ± Uncertainties?</label>
+				<input id='UncertaintiesBox' type='checkbox' role='switch' checked>
+				<span id='UncertaintyButtons'>
+					<span class='Divider'aria-hidden='true'></span>
+					<button id='DeleteUncertaintiesButton'>Delete All Uncertainties</button>
+					<button id='AutoGenUncertaintiesButton'>Auto Generate Uncertainties</button>
+				</span>
+				<p id='AutoGenExplanation' class='ButtonHoverableMessage'><u class='Purple'id='AutoGenTitle'></u><br><span id='AutoGenDescriptor'></span>
+				<br><br><u class='Purple'>Recommendation</u><br><span id='AutoGenRecommendation'></span></p><br>
+				<table id='ScoresTable'>
+					<thead><tr><th>\Criteria<br>Case Studies</th></tr></thead>
+					<tbody></tbody>
+					<tfoot><tr><td>Best<br>Threshold</td></tr><tr><td>Worst<br>Threshold</td></tr></tfoot>
+				</table>
+
+				<label id='ShowWorkingLabel' for='ShowWorkingBox'>Show the normalised specifications / statistics?</label>
+				<input id='ShowWorkingBox' type='checkbox' role='switch' checked>
+				<div id='Working'>
+					<table id='NormalisedScoresTable'>
+						<thead><tr><th>\Criteria<br>Case Studies</th></tr></thead>
+						<tbody></tbody>
+					</table>
+				</div>
+
+			<h3>Criteria Weights</h3>
+				<div id='WeightingMethodControls'>
+					<span>Weighting method:</span>
+					<span>
+						<input id='Weighting Method Selector'class='DropdownFilter'autocomplete='off'>
+						<div class='DropdownDIV'>
+							<p id='-All Equal-'>-All Equal-</p>
+							<p id='-Manual-'>-Manual-</p>
+							<p id='AHP'>AHP</p>
+							<p id='STD_EV'>STD_EV</p>
+							<!-- May Do: use the inverse to this STD_EV, i.e. 1/STD_EV. This is is to give low weight to high uncertainty indicators such as affordability -->
+							<p id='Entropy'>Entropy</p>
+						</div>
+					</span>
+					&ensp;<button id='DeleteWeightsButton'>Delete All Weights</button>
+				</div>
+				<p id='Weighting Explanation' class='HoverableMessage'>
+					<u id='WeightingMethodName'class='Purple'></u>
+					<br><span id='WeightingMethodDescriptor'></span>
+					<br><br><u class='Purple'>Recommended Use</u>
+					<br><span id='WeightingRecommendation'></span>
+				</p>
+					<table id='Weights-Table'>
+						<!-- May Do: Be Able To Drag Rows & Cols. All Classes Will Be Reassessed -->
+						<thead><tr><th>Criteria</th></tr></thead>
+						<tbody> </tbody>
+						<tfoot> <tr><td>Raw Weights</td></tr> <tr><td>Normalised<br>Weights</td></tr> </tfoot>
+					</table>
+				
+		<hr>
+		<h2>Outputs</h2>
+			<h3>Criteria Correlations Matrix</h3>
+			These are the correlations between the scores of each criterion.<br>If the scores between any two criteria correlate too strongly,
+				<br>it raises the concern that they both measure a very similar or even the same indicator.
+			<br><br>
+			Correlation function: <label id='CorrelationFunctionLabel' for='Correlation-function-checkbox'>Use Spearman's ρ instead of Pearson's r?</label>
+			<input id='Correlation-function-checkbox'type='checkbox'> Currently using: <p id='Selected_correlation_function'></p>
+			<br><br>
+			<div id='CorrelationBoundaries'>
+				<div id='LowCorrelation'>
+					<u>Low Correlation:</u><br>
+					0 &ensp; ≤ &ensp; |<span class='Correlation-Symbol'></span>| &ensp; < &ensp;
+				</div>
+				<input id='Low-Moderate-Boundary'type='number'min='0.01'max='0.98'step='0.01'value='0.30'>
+				<div id='ModerateCorrelation'>
+					<u>Moderate Correlation:</u><br>
+					&ensp; ≤ &ensp;&ensp; |<span class='Correlation-Symbol'></span>|&ensp; &ensp; < &ensp;
+				</div>
+				<input id='Moderate-High-Boundary'type='number'min='0.02'max='0.99'step='0.01'value='0.60'>
+				<div id='HighCorrelation'>
+					<u>High Correlation:</u><br>
+					&ensp; ≤ &ensp; |<span class='Correlation-Symbol'></span>| &ensp; ≤ &ensp; 1
+				</div>
+				&emsp;<button id='Reset-Correlation-Boundaries'>Reset Correlation Boundaries</button>
+			</div>
+			<!-- May Do: add 3 colour input fields -->
+
+			<table id='Scores Correlations Table'><thead><tr><th>\ Criteria<br>Criteria</th></tr></thead><tbody></tbody></table>
+
+			<h3>Criteria Correlations Normalised Graph</h3>
+			<div id='CorrelationGraphLayout'>
+				<button id='Export-SVG-Graph-Button'>💾 Save Graph as .svg</button>
+				<!-- <button id='Export-PNG-Graph-Button'>💾 Export Graph as .png</button> -->
+				<button id='CorrelationFullScreenButton'onclick='FullScreen(event)'>View in full-screen</button>
+				<svg id='CorrelationSVG' role='img' viewBox='0 0 500 500'>
+					<style>
+						text{ font-family:Arial,sans-serif; font-size:12px }
+						.Axis{ stroke:purple; stroke-width:1 }
+						.EqualityLine{ stroke:gold; stroke-width:1; stroke-dasharray:5 5 }
+						.BestFitLine{ stroke-width:2 }
+						.PointGuide{ stroke:purple; stroke-width:1; stroke-dasharray:3 3; visibility:hidden }
+						.PointValue{ visibility:hidden }
+						circle{ fill:purple; cursor:pointer }
+						circle:hover{ fill:aqua; stroke:black; stroke-width:2 }
+						circle:is(:focus,.PointFocus){ fill:yellowgreen; stroke:black; stroke-width:2; outline:none }
+						.XAxisLabel,.YAxisLabel{ font-weight:normal }
+					</style>
+					<line x1='45' y1='45' x2='45' y2='455' class='Axis'></line>
+					<line x1='45' y1='455' x2='475' y2='455' class='Axis'></line>
+					<line x1='45' y1='455' x2='475' y2='45' class='EqualityLine'></line>
+
+					<text id='CorrelationHoverLabel' x='8' y='18' text-anchor='start'></text>
+					<text id='CorrelationBestFitLabel' x='260' y='18' text-anchor='middle'></text>
+					<text x='492' y='18' text-anchor='end' fill='gold'>y=x</text>
+
+					<text x='45' y='471' text-anchor='middle'>0.0</text> <text x='88' y='471' text-anchor='middle'>0.1</text>
+					<text x='131' y='471' text-anchor='middle'>0.2</text> <text x='174' y='471' text-anchor='middle'>0.3</text>
+					<text x='217' y='471' text-anchor='middle'>0.4</text> <text x='260' y='471' text-anchor='middle'>0.5</text>
+					<text x='303' y='471' text-anchor='middle'>0.6</text> <text x='346' y='471' text-anchor='middle'>0.7</text>
+					<text x='389' y='471' text-anchor='middle'>0.8</text> <text x='432' y='471' text-anchor='middle'>0.9</text>
+					<text x='475' y='471' text-anchor='middle'>1.0</text>
+
+					<text x='39' y='459' text-anchor='end'>0.0</text> <text x='39' y='418' text-anchor='end'>0.1</text>
+					<text x='39' y='377' text-anchor='end'>0.2</text> <text x='39' y='336' text-anchor='end'>0.3</text>
+					<text x='39' y='295' text-anchor='end'>0.4</text> <text x='39' y='254' text-anchor='end'>0.5</text>
+					<text x='39' y='213' text-anchor='end'>0.6</text> <text x='39' y='172' text-anchor='end'>0.7</text>
+					<text x='39' y='131' text-anchor='end'>0.8</text> <text x='39' y='90' text-anchor='end'>0.9</text>
+					<text x='39' y='49' text-anchor='end'>1.0</text>
+
+					<text id='CorrelationXAxisLabel' class='XAxisLabel' x='260' y='490' text-anchor='middle'></text>
+					<text id='CorrelationYAxisLabel' class='YAxisLabel' x='17' y='250' text-anchor='middle' transform='rotate(-90 17 250)'></text>
+
+					<line id='CorrelationXGuide' class='PointGuide'></line> <line id='CorrelationYGuide' class='PointGuide'></line>
+					<text id='CorrelationXValue' class='PointValue' y='445' text-anchor='middle'></text>
+					<text id='CorrelationYValue' class='PointValue' x='51' text-anchor='start'></text>
+					<g id='CorrelationSVGContents'></g>
+				</svg>
+			</div>
+			<br>Hover over or click any cell in the Criteria Correlations Matrix to see it in the Criteria Correlations Normalised Graph.
+			<br><br>Hover over or click any point in the graph to see its name of its case study at the top-left and data normalised (and raw stat in brackets) near the axis.
+			<br><br>This graph removes round brackets () from the names of criteria when making them into the axis titles to remove mentions of their raw units to not be confusing, since this graph is normalised. E.g. "Soil Moisture Content (%)" will appear as "Soil Moisture Content".
+
+			<h3>Scores & Ranks</h3>
+			<div id='RankingMethodControls'>
+				<span>Aggregating function:</span>
+				<span>
+					<input id='Ranking-Method-Selector'class='DropdownFilter'autocomplete='off'>
+					<div class='DropdownDIV'>
+						<p id='WSM'>WSM</p>
+						<p id='WPM'>WPM</p>
+						<p id='PROMETHEE I'>PROMETHEE I</p>
+						<p id='PROMETHEE II'>PROMETHEE II</p>
+					</div>
+				</span>
+				<span class='Divider'aria-hidden='true'></span> <!-- | -->
+				<label for='ScoresNormalisationBox'>Normalise maximum score to 100?</label>
+				<input id='ScoresNormalisationBox'type='checkbox'role='switch'>
+			</div>
+
+			<label for='ComparisonIndexBox'>Correlate with another index?</label>
+			<input id='ComparisonIndexBox'type='checkbox'role='switch'>
+			<span class='Divider'aria-hidden='true'></span> <!-- | -->
+			<input type='text'id='ComparisonIndexTitle'placeholder='Comparison Index Title'>
+			<span class='Divider'aria-hidden='true'></span> <!-- | -->
+			<button id='DeleteComparisonIndex'>Delete the comparison index</button>
+
+			<!-- May Do: PROMETHEE_III, PROMETHEE_IV, PROMETHEE_V, PROMETHEE_VI, ANP, TOPSIS, ELECTRE -->
+			<div id='RanksTableLayout'>
+				<table id='RanksTable'>
+					<caption>Current Index</caption>
+					<thead>
+						<tr>
+							<th>Case Studies</th>
+							<th>Leaving<br>Flow φ⁺</th>
+							<th>Entering<br>Flow φ⁻</th>
+							<th>Sum<br>Flows Σφ</th>
+							<th>Ranks</th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+				<table id='ComparisonIndexTable'>
+					<caption>Comparison Index</caption>
+					<thead>
+						<tr>
+							<th>Scores</th>
+							<th>Normalised</th>
+							<th>Ranks</th>
+						</tr>
+					</thead>
+					<tbody></tbody>
+				</table>
+				<div id='ComparisonGraphLayout'>
+					<button id='Export-SVG-Comparison-Graph-Button'>💾 Save Graph as .svg</button>
+					<button id='ComparisonGraphFullScreenButton'onclick='FullScreen(event)'>View in full-screen</button>
+					<svg id='ComparisonSVG' role='img' viewBox='0 0 500 500'>
+						<style>
+							text{font-family:Arial,sans-serif;font-size:12px}
+							.Axis{stroke:purple;stroke-width:1}
+							.EqualityLine{stroke:gold;stroke-width:1;stroke-dasharray:5 5}
+							.BestFitLine{stroke-width:2}
+							.PointGuide{stroke:purple;stroke-width:1;stroke-dasharray:3 3;visibility:hidden}
+							.PointValue{visibility:hidden}
+							circle{fill:purple;cursor:pointer}
+							circle:hover{fill:aqua;stroke:black;stroke-width:2}
+							circle:is(:focus,.PointFocus){fill:yellowgreen;stroke:black;stroke-width:2;outline:none}
+							.XAxisLabel,.YAxisLabel{font-weight:normal}
+						</style>
+						<line x1='45' y1='45' x2='45' y2='455' class='Axis'></line>
+						<line x1='45' y1='455' x2='475' y2='455' class='Axis'></line>
+						<line x1='45' y1='455' x2='475' y2='45' class='EqualityLine'></line>
+						<text id='ComparisonHoverLabel' x='8' y='18' text-anchor='start'></text>
+						<text id='ComparisonBestFitLabel' x='260' y='18' text-anchor='middle'></text>
+						<text x='492' y='18' text-anchor='end' fill='gold'>y=x</text>
+
+						<text x='45' y='471' text-anchor='middle'>0</text>
+						<text x='88' y='471' text-anchor='middle'>10</text>
+						<text x='131' y='471' text-anchor='middle'>20</text>
+						<text x='174' y='471' text-anchor='middle'>30</text>
+						<text x='217' y='471' text-anchor='middle'>40</text>
+						<text x='260' y='471' text-anchor='middle'>50</text>
+						<text x='303' y='471' text-anchor='middle'>60</text>
+						<text x='346' y='471' text-anchor='middle'>70</text>
+						<text x='389' y='471' text-anchor='middle'>80</text>
+						<text x='432' y='471' text-anchor='middle'>90</text>
+						<text x='475' y='471' text-anchor='middle'>100</text>
+
+						<text x='39' y='459' text-anchor='end'>0</text>
+						<text x='39' y='418' text-anchor='end'>10</text>
+						<text x='39' y='377' text-anchor='end'>20</text>
+						<text x='39' y='336' text-anchor='end'>30</text>
+						<text x='39' y='295' text-anchor='end'>40</text>
+						<text x='39' y='254' text-anchor='end'>50</text>
+						<text x='39' y='213' text-anchor='end'>60</text>
+						<text x='39' y='172' text-anchor='end'>70</text>
+						<text x='39' y='131' text-anchor='end'>80</text>
+						<text x='39' y='90' text-anchor='end'>90</text>
+						<text x='39' y='49' text-anchor='end'>100</text>
+
+						<text id='ComparisonXAxisLabel' class='XAxisLabel' x='260' y='490' text-anchor='middle'></text>
+						<text id='ComparisonYAxisLabel' class='YAxisLabel' x='17' y='250' text-anchor='middle' transform='rotate(-90 17 250)'></text>
+						<line id='ComparisonXGuide' class='PointGuide'></line>
+						<line id='ComparisonYGuide' class='PointGuide'></line>
+						<text id='ComparisonXValue' class='PointValue' y='445' text-anchor='middle'></text>
+						<text id='ComparisonYValue' class='PointValue' x='51' text-anchor='start'></text>
+						<g id='ComparisonSVGContents'></g>
+					</svg>
+				</div>
+
+				<div id='RankingExplanations'>
+					<p id='WSMExplanation' class='HoverableMessage'>
+						<u class='Purple'>Weighted Sum Model (WSM)</u><br>
+						The score of each alternative is equal to the sum of each criterion's score times its weight.
+						<br>This is known in Statistics as Sum Product:<br><br>
+						<math display='block'>
+							<msub><mi mathvariant='normal'>F</mi><mi mathvariant='normal'>a</mi></msub>
+							<mo>=</mo>
+							<munderover>
+								<mo>∑</mo>
+								<mrow><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
+								<mi mathvariant='normal'>n</mi>
+							</munderover>
+							<msub><mi mathvariant='normal'>S</mi><mrow><mi mathvariant='normal'>i</mi><mi mathvariant='normal'>a</mi></mrow></msub>
+							<mo>·</mo>
+							<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+						</math>
+						<br>This is an absolute ranking method, meaning that alternatives score between 0 and 1, or 0% and 100% and may be ranked even if there's only a single alternative.
+						<br><br><u class='Purple'>Recommended Use</u><br>
+						Default ranking method for most cases.
+						<br>It's simple and allows for absolute ranking.
+					</p>
+					<p id='WPMExplanation' class='HoverableMessage'>
+						<u class='Purple'>Weighted Product Model (WPM)</u><br>
+						The score of each alternative is equal to the product of each criterion's score raised to the power of its weight:<br>
+						<math display='block'>
+							<msub><mi mathvariant='normal'>F</mi><mi mathvariant='normal'>a</mi></msub>
+							<mo>=</mo>
+							<munderover>
+								<mo>∏</mo>
+								<mrow><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
+								<mi mathvariant='normal'>n</mi>
+							</munderover>
+							<msubsup>
+								<mi mathvariant='normal'>S</mi>
+								<mrow><mi mathvariant='normal'>i</mi><mi mathvariant='normal'>a</mi></mrow>
+								<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+							</msubsup>
+						</math>
+						<br>This is an absolute ranking method, meaning that alternatives score between 0 and 1, or 0% and 100% and may be ranked even if there's only a single alternative. Case studies that get the worst possible value for any criterion get a score of 0 for all criteria due to a multiplication by 0.
+						<br><br><u class='Purple'>Recommended Use</u><br>
+						Typically not recommended, as it produces great uncertainties compared to WSM, though it is simple and allows for absolute ranking. If you want to completely eliminate case studies that fail on even a single criteria, WPM can be used to calculate a score of 0 for those.
+					</p>
+					<p id='PROMETHEE1Explanation' class='HoverableMessage'>
+						<u class='Purple'>Preference Ranking Organization Method for Enrichment of Evaluations (PROMETHEE) 1</u><br>
+						Compares each alternative to another in complex normalised matrices. This is a relative outranking method, meaning scores compare only relative to each other, not to any boundaries.
+						<br><br><u class='Purple'>Recommended Use</u><br>
+						Use to compare a few alternatives, with more than one alternative required. Avoid using it with many alternatives where the matrices take substantially longer to calculate, or when comparing against a benchmark aim.
+					</p>
+					<p id='PROMETHEE2Explanation' class='HoverableMessage'>
+						<u class='Purple'>Preference Ranking Organization Method for Enrichment of Evaluations (PROMETHEE) 2</u><br>
+						PROMETHEE 2 produces the same ranking outcome as PROMETHEE 1. The difference is that the scores from PROMETHEE 1 are divided by the number of alternatives minus one.
+						<br><br><u class='Purple'>Recommended Use</u><br>
+						Same as PROMETHEE 1.
+					</p>
+				</div>
+			</div>
+			<br>The higher the scores the better. Rank 1 is the best.
+			
+			<label for='GraphPercentagesBox'>Show percentages?</label>
+				<!-- May Do: Move this to Normalised Statistics - Intermediate Work so it'll switch fractions with percentages from that point -->
+			<input id='GraphPercentagesBox'type='checkbox'role='switch'>
+			<span class='Divider'aria-hidden='true'></span>
+			<label for='BarChartSortBox'>Sort graph by score?</label>
+			<input id='BarChartSortBox'type='checkbox'role='switch'>
+			<span class='Divider'aria-hidden='true'></span>
+			<button id='Export-SVG-Bar-Chart-Button'>💾 Save Bar Chart as .svg</button>
+			<span class='Divider'aria-hidden='true'></span>
+			<button id='BarChartFullScreenButton'onclick='FullScreen(event)'>View in full-screen</button>
+			<!-- <button id='Export-PNG-Bar-Chart-Button'>💾 Export Bar Chart as .png</button> -->
+
+			<svg id='Bar-Chart' role='img'viewBox='0 0 1100 169'height='169'>
+				<line id='BarChartYAxis' x1='15' y1='52' x2='15' y2='134' class='Axis'></line>
+				<line id='BarChartXAxis' x1='15' y1='134' x2='990' y2='134' class='Axis'></line>
+				<g id='BarChartContents'></g>
+			</svg>
+		<hr>
+		<h2>Documentation<!--  and User Guide --></h2>
+			<!-- Possibly make this section a collapsible. Also, repeat this section in the README.md. -->
+			<h5>MCA Flowchart</h5>
+				<object data='../images/MCA-Flowchart.svg' type='image/svg+xml'>- This is an alt text for a missing MCA-Flowchart.svg -</object><br>
+				This flowchart sheds light on a new perspective to better understand the relation between inputs, methods, and outputs in MCA. Arrows represent dependence on inputs. Arrows originate from inputs, point at outputs, and go through a method if applicable. A blue arrow is always applied, whereas a red arrow is optional and method-dependent. In the STD_EV and Entropy weighting methods, the weights depend on the statistics.
+
+			<h5>Uncertainties</h5>
+				WSM uncertainty equation:
+					<math display='block'>
+						<mi mathvariant='normal'>Δ</mi><mi mathvariant='normal'>F</mi>
+						<mo>=</mo>
+						<msqrt>
+							<mrow>
+								<munderover>
+									<mo>∑</mo>
+									<mrow><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
+									<mi mathvariant='normal'>n</mi>
+								</munderover>
+								<msup>
+									<mrow>
+										<mo>(</mo>
+										<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+										<mo>·</mo>
+										<mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
+										<mo>)</mo>
+									</mrow>
+									<mn>2</mn>
+								</msup>
+								<mrow class='Cancelled-Math'>
+									<mo class='Cancelled-Math-Text'>+</mo>
+									<munderover>
+										<mo class='Cancelled-Math-Symbol'>∑</mo>
+										<mrow class='Cancelled-Math-Text'><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
+										<mi class='Cancelled-Math-Text' mathvariant='normal'>n</mi>
+									</munderover>
+									<msup>
+										<mrow class='Cancelled-Math-Term'>
+											<mo>(</mo>
+											<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
+											<mo>·</mo>
+											<mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+											<mo>)</mo>
+										</mrow>
+										<mn class='Cancelled-Math-Text'>2</mn>
+									</msup>
+								</mrow>
+							</mrow>
+						</msqrt>
+					</math>
+					<br>
+					<math display='block'>
+						<mtext>Where:</mtext><mo> </mo>
+						<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+						<mo>=</mo>
+						<mfrac>
+							<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
+							<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub></mrow>
+						</mfrac>
+						<mo> ,</mo>
+						<mspace width='.5em'></mspace>
+						<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
+						<mo>=</mo>
+						<mfrac>
+							<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
+							<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub></mrow>
+						</mfrac>
+					</math>
+					<br><br>
+				WPM uncertainty equation:
+					<math display='block'>
+						<mi mathvariant='normal'>Δ</mi><mi mathvariant='normal'>F</mi>
+						<mo>=</mo>
+						<mi mathvariant='normal'>F</mi>
+						<mo>·</mo>
+						<msqrt>
+							<mrow>
+								<munderover>
+									<mo>∑</mo>
+									<mrow><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
+									<mi mathvariant='normal'>n</mi>
+								</munderover>
+								<msup>
+									<mrow>
+										<mo>(</mo>
+										<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+										<mo>·</mo>
+										<mfrac>
+											<mrow><mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub></mrow>
+											<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
+										</mfrac>
+										<mo>)</mo>
+									</mrow>
+									<mn>2</mn>
+								</msup>
+								<mrow class='Cancelled-Math'>
+									<mo class='Cancelled-Math-Text'>+</mo>
+									<munderover>
+										<mo class='Cancelled-Math-Symbol'>∑</mo>
+										<mrow class='Cancelled-Math-Text'><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
+										<mi class='Cancelled-Math-Text' mathvariant='normal'>n</mi>
+									</munderover>
+									<msup>
+										<mrow class='Cancelled-Math-Term'>
+											<mo>(</mo>
+											<mi mathvariant='normal'>ln(</mi>
+											<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub><mi mathvariant='normal'>)</mi>
+											<mo>·</mo>
+											<mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+											<mo>)</mo>
+										</mrow>
+										<mn class='Cancelled-Math-Text'>2</mn>
+									</msup>
+								</mrow>
+							</mrow>
+						</msqrt>
+					</math>
+					<br>
+					<math display='block'>
+						<mtext>Where: </mtext><mo> </mo>
+						<mfrac>
+							<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+							<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
+						</mfrac>
+						<mo>=</mo>
+						<mfrac>
+							<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
+							<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub></mrow>
+						</mfrac>
+						<mo>·</mo>
+						<mfrac><mn>1</mn><mi mathvariant='normal'>F</mi></mfrac>
+						<mo> ,</mo>
+						<mspace width='.5em'></mspace>
+						<mi mathvariant='normal'>ln(</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub><mi mathvariant='normal'>)</mi>
+						<mo>=</mo>
+						<mfrac>
+							<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
+							<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub></mrow>
+						</mfrac>
+						<mo>·</mo>
+						<mfrac><mn>1</mn><mi mathvariant='normal'>F</mi></mfrac>
+					</math>
+					<br>ΔW is zero because weights aren't determined with real world measurement tools like the statistics S. Uncertainties are caused by inaccuracies in real world measurement tools. Therefore, the parts of the uncertainty equations that are multiplied by ΔW is cancelled out.
+
+
+				<br><br><u>WPM uncertainty verification calculation example - Paris in the 2026 Water Supply Vulnerabilities Index (WSVI):</u>
+				<br>0.22*((0.07*0.2/0.4)**2+(0.21*0/0.25)**2+(0.14*0/0.5)**2+(0.07*0.02/0.47)**2+(0.07*0/0.55)**2+(0.21*0.01/0.01)**2+(0.21*0.03/0.94)**2)**0.5 = 0.047
+				
+			<h5>Trivia Notes</h5>
+				The sign of the gradient of the best fit line on the normalised correlations graph for moderate and high correlations is the same as the sign of the Pearson's r or Spearman's ρ correlation when either both or neither of the criteria reward higher statistics numbers. The sign is the opposite when only one. E.g. Water Stress prefers lower values and Soil Moisture Content prefers higher values, and their raw statistics have a high negative correlation of -0.68 r (they both measure drought), so their normalised best fit line has a positive gradient.
+	</main></body>
+	<script src='EventFunctions.js'></script>
+	<script src='DropdownFiltersEventListeners.js'defer></script>
+	<script src='MCA.js' defer></script>
+</html>
