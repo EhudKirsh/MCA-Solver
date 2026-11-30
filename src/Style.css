@@ -1,0 +1,253 @@
+/* HTML Sections */
+	body{font-family:sans-serif;font-size:12pt;margin:0 auto;padding:1rem}
+
+	.FloatUpRight{display:inline-block;position:absolute;vertical-align:top}
+	p{margin-top:1px;margin-bottom:1px;display:inline-block}
+
+	hr{border:none;border-top:3px double gold;color:purple;overflow:visible;text-align:center;height:5px;margin-top:16px}
+	hr:after{background:#fff;content:'§';padding:0 4px;position:relative;top:-13px}
+	.NoSymbol_hr:after{content:'';padding:0}
+
+	/* 🖨️ Ctrl+P printing page as .pdf: break a page specifically when 2 section meet */
+		section{border:solid purple;width:min-content;max-width:calc(100vw - 2rem);height:fit-content;float:left;padding:0.25% 1% 1%;margin:9px 9px 9px 0;border-radius:4px;box-sizing:border-box;overflow-x:auto}
+	@media print { /* When Ctrl+P printing page as .pdf,  */
+		section {float: none; width: auto; height: auto; display: block; break-after: page; page-break-after: always}
+		section:last-of-type {break-after: auto; page-break-after: auto}
+	}
+	/* @page { size: A4 landscape } */ /* By forcing size and orientation, this blocks "More settings" unfortunately in the print window. */
+
+	@page landscape-page { size: landscape }
+	@media print { section.wide { page: landscape-page } }
+
+/* Title & Headings */
+	h1,h2,h3,h4,h5,h6,.NoPaddingHeading{font-family:Calibri;color:purple;margin:0 5px;text-decoration:underline}
+	#AppHeading{display:flex;align-items:baseline;gap:.5em}
+	h1{font-size:34pt;text-align:left;margin-bottom:12pt}
+	h2{font-size:28pt;/*text-align:center;*/margin:12pt 0}
+	h3{font-size:20pt;margin:20px 0 10px}
+	h4{font-size:18pt;margin-top:1em/*;text-align:center*/}
+	h5{font-size:16pt;margin:1em 0}
+	h6{font-size:14pt}
+	.NoPaddingHeading{font-size:17pt}
+	.Purple{color:purple}
+	#Title{width:5in}
+	#Description{margin:6px 0 1em}
+
+/* Text Inputs */
+	input,textarea,select,.DropdownDIV{border-radius:8px;text-align:center;vertical-align:middle;font-family:Arial;font-size:10pt;caret-color:purple;/*caret-shape:block;(Not yet supported ☹)*/border:1pt solid purple}
+	textarea{resize:none;overflow:hidden}
+	textarea:hover,input:hover,select:hover{border-color:Aqua}
+	textarea:focus,input:focus,select:focus{border-color:YellowGreen;outline:none}
+	.BigTextArea{width:375px;margin-top: 7px}
+	::placeholder{color:rgb(206,206,206);opacity:1;text-transform:none}
+	.MediumNum{width:48px}
+
+	input:read-only,textarea:read-only{background-color:#fcf9f998}
+	input:disabled,textarea:disabled{background-color:rgba(128,0,128,0.1);user-select:none;color:black;pointer-events:auto}
+	input:disabled::placeholder,textarea:disabled::placeholder{color:rgb(157,156,156)}
+	.Timer{width:40pt}
+	input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{appearance:none}
+	[type='number']{appearance:textfield}
+
+	::selection{color:gold;background:purple}
+
+/* Ranges Inputs */
+	[type='range']{/*filter:hue-rotate(360deg);*/cursor:ew-resize;/*rotate degrees to get desired color*/
+	width:2in;background-color:#43e5f7;color:#13bba4;accent-color:purple;margin-top:9px}
+	[type='range']::-ms-fill-lower{background:#2a6495;border:0.2px solid purple;border-radius:2.6px}
+	[type='range']:focus{accent-color:gold}
+
+/* Custom Select */
+	.DropdownDIV{display:none;position:absolute;background-color:#fff;border:1px solid #ddd;z-index:2}
+	.HoverableMessage{ display:none; margin:8px 0 8px 256px; padding:4px; border:2px solid gold; border-radius:8px; width:4in; background-color:#fff; }
+	.ButtonHoverableMessage{ display:none; margin:8px 0; padding:4px; border:2px solid gold; border-radius:8px; width:4in; background-color:#fff; }
+
+/* Tables */
+	table{border:2pt solid purple;border-spacing:0;border-radius:4pt;margin-top:8px;text-align:center;font-family:Arial;font-size:10pt;table-layout:fixed}
+	:is(td,th){border:1pt solid gold;min-width:40pt;overflow:hidden;text-overflow:ellipsis;white-space:pre-wrap}
+
+	/* Highlight the row and column of the cell that's hovered on. */
+		tr:hover{box-shadow:inset 0 0 0 9999px rgba(128,0,128,.04)} /* The row. */
+
+		/* The column, up to the 32nd in any table. */
+		td,th{border:1pt solid gold;min-width:40pt;overflow:hidden;text-overflow:ellipsis;white-space:pre-wrap}
+		tr:hover{box-shadow:inset 0 0 0 9999px rgba(128,0,128,.04)}
+		table:has(:is(td,th):nth-child(1):hover) tr>:nth-child(1),table:has(:is(td,th):nth-child(2):hover) tr>:nth-child(2),
+		table:has(:is(td,th):nth-child(3):hover) tr>:nth-child(3),table:has(:is(td,th):nth-child(4):hover) tr>:nth-child(4),
+		table:has(:is(td,th):nth-child(5):hover) tr>:nth-child(5),table:has(:is(td,th):nth-child(6):hover) tr>:nth-child(6),
+		table:has(:is(td,th):nth-child(7):hover) tr>:nth-child(7),table:has(:is(td,th):nth-child(8):hover) tr>:nth-child(8),
+		table:has(:is(td,th):nth-child(9):hover) tr>:nth-child(9),table:has(:is(td,th):nth-child(10):hover) tr>:nth-child(10),
+		table:has(:is(td,th):nth-child(11):hover) tr>:nth-child(11),table:has(:is(td,th):nth-child(12):hover) tr>:nth-child(12),
+		table:has(:is(td,th):nth-child(13):hover) tr>:nth-child(13),table:has(:is(td,th):nth-child(14):hover) tr>:nth-child(14),
+		table:has(:is(td,th):nth-child(15):hover) tr>:nth-child(15),table:has(:is(td,th):nth-child(16):hover) tr>:nth-child(16),
+		table:has(:is(td,th):nth-child(17):hover) tr>:nth-child(17),table:has(:is(td,th):nth-child(18):hover) tr>:nth-child(18),
+		table:has(:is(td,th):nth-child(19):hover) tr>:nth-child(19),table:has(:is(td,th):nth-child(20):hover) tr>:nth-child(20),
+		table:has(:is(td,th):nth-child(21):hover) tr>:nth-child(21),table:has(:is(td,th):nth-child(22):hover) tr>:nth-child(22),
+		table:has(:is(td,th):nth-child(23):hover) tr>:nth-child(23),table:has(:is(td,th):nth-child(24):hover) tr>:nth-child(24),
+		table:has(:is(td,th):nth-child(25):hover) tr>:nth-child(25),table:has(:is(td,th):nth-child(26):hover) tr>:nth-child(26),
+		table:has(:is(td,th):nth-child(27):hover) tr>:nth-child(27),table:has(:is(td,th):nth-child(28):hover) tr>:nth-child(28),
+		table:has(:is(td,th):nth-child(29):hover) tr>:nth-child(29),table:has(:is(td,th):nth-child(30):hover) tr>:nth-child(30),
+		table:has(:is(td,th):nth-child(31):hover) tr>:nth-child(31),table:has(:is(td,th):nth-child(32):hover) tr>:nth-child(32),
+		:where(table):has(:is(td,th):nth-child(33):hover) tr>:nth-child(33){
+			box-shadow:inset 0 0 0 9999px rgba(128,0,128,.04)
+		}
+
+	.Spreadsheet input{border-color:transparent}
+	/* tr:first-child>td{background-color:purple} */
+	/* caption{border-radius:10px;border-style:dashed;border-color:gold;padding:3pt} */
+
+	/*Things That Cause Problems,Don't Do These:
+	• table{border-collapse:collapse}-it shows area(no border)between ❄️ Frozen cells such as tHead
+	• table{overflow:hidden}-it cancels the ❄️ Frozen Rows&Cols*/
+
+	/* ❄️ Freeze Top Rows */
+		th,thead{color:purple;background:rgb(242,239,248);overflow:visible;position:sticky;inset-block-start:0;white-space:pre-wrap;z-index:1}
+
+		th:nth-child(1){overflow:visible;position:sticky;inset-inline-start:0}
+		/*colgroup:nth-child(1)>th{overflow:visible;position:sticky;inset-inline-start:0}*/
+
+		th:nth-last-child(1){overflow:visible;position:sticky;inset-inline-end:0}
+
+		tfoot{background:rgb(242,239,248);overflow:visible;position:sticky;inset-block-end:0;z-index:1}
+
+		/*tr:nth-last-child(-n+2){background:rgb(242,239,248)}*/
+
+/* Invisible Table */
+	.InvisibleTable{padding:0;height:100%}
+	.InvisibleTable table,.InvisibleTable tbody,.InvisibleTable tr,.InvisibleTable td{margin:0;padding:0;height:100%}
+
+/* Buttons, Checkboxes & Selects Inputs */
+	[type='file']{display:none}
+	label,button{
+		display:inline-block;font-family:Arial;border:1px solid purple;border-radius:3px;
+		padding:5px 8px;margin:12px 2pt 7px;
+		outline:none;cursor:pointer;text-shadow:1px 1px #fff;font-weight:700;font-size:10pt;
+		background:rgba(128,128,128,0.099)
+	}
+	label:hover,button:hover,label:focus,button:focus{border:2px solid purple}
+
+	[type='checkbox']{accent-color:purple;height:12pt;width:12pt}
+	[type='checkbox']:hover,[type='checkbox']:focus{accent-color:red}
+
+	[type='checkbox'],select{margin:2pt;margin-bottom:5pt;margin-top:5pt}
+	select{appearance:none;-moz-appearance:none;padding:3px;padding-top:2px;padding-bottom:2px}
+
+	select>option:checked{background-color:purple;color:gold}
+
+
+	#⬇️{display:block;margin-top:1em}
+	#Description{display:block}
+
+	/* Emoji Text Contents */
+		#🖨️::after{content:'🖨️ Print Page as .pdf (Ctrl+P)'}
+		#⬇️::after{content:'⬇️ Download this app as a self-contained .html file (Ctrl+S)'}
+
+		.↕.⋮⋮{width:0}
+		.↕::after{content:'↕'}
+		.⋮⋮::after{content:'⋮⋮'}
+
+	/* TinyButtons */
+		.🔼::after{content:'🔼'}
+		.🔽::after{content:'🔽'}
+		.⏫::after{content:'⏫'}
+		.⏬::after{content:'⏬'}
+		.❌::after{content:'❌'}
+		.➕::after{content:'➕'}
+		.➖::after{content:'➖'}
+		.SliderControls{display:flex;align-items:center;gap:4px;margin:4px 0 10px}
+		.SliderControls [type='range']{margin:0}
+		.🔼,.🔽,.⏫,.⏬,.❌,.➕,.➖{margin:0;padding:0;vertical-align:middle}
+
+/* Scrollbars */
+	/* May Do: Firefox compatibility and 3 lines in center of scroller similar to physical literal tangible phone camera toggle */
+		::-webkit-scrollbar{width:20px}
+
+	/* Default: Gold Inside purple. Hover: White Inside purple. Active: White Inside Gold */
+
+		::-webkit-scrollbar-thumb{background:gold;border:3px ridge purple;border-radius:10px}
+		::-webkit-scrollbar-thumb:hover{background:purple;border:3px ridge gold}
+		::-webkit-scrollbar-thumb:active{background:white;border:3px ridge purple}
+
+		::-webkit-scrollbar-track{box-shadow:inset 0 0 5px grey;border-radius:1pt}
+		::-webkit-scrollbar-track:active{box-shadow:inset 0 0 5px grey;border-radius:1pt}
+
+		::-webkit-scrollbar-track-piece:hover{background:rgba(235,222,162,0.3)}
+
+		::-webkit-scrollbar-corner{background:gold;border:3px ridge purple}
+
+	/*To customize the sliding buttons*/
+
+		::-webkit-scrollbar-button{background-color:purple;background-size:10px;background-repeat:no-repeat}
+		::-webkit-scrollbar-button:hover{background-color:gold}
+		::-webkit-scrollbar-button:active{background-color:purple}
+
+	/*Up*/
+		::-webkit-scrollbar-button:single-button:vertical:decrement{
+		border-radius:5px 5px 0 0;height:16px;width:16px;background-position:center 4px;
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='gold'><polygon points='50,00 0,50 100,50'/></svg>")}
+
+		::-webkit-scrollbar-button:single-button:vertical:decrement:hover{
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='purple'><polygon points='50,00 0,50 100,50'/></svg>")}
+
+		::-webkit-scrollbar-button:single-button:vertical:decrement:active{
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='white'><polygon points='50,00 0,50 100,50'/></svg>")}
+
+	/*Down*/
+		::-webkit-scrollbar-button:single-button:vertical:increment{
+		border-radius:0 0 5px 5px;height:16px;width:16px;
+		background-position:center 4px;
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='gold'><polygon points='0,0 100,0 50,50'/></svg>")}
+
+		::-webkit-scrollbar-button:single-button:vertical:increment:hover{
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='purple'><polygon points='0,0 100,0 50,50'/></svg>")}
+
+		::-webkit-scrollbar-button:single-button:vertical:increment:active{
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='white'><polygon points='0,0 100,0 50,50'/></svg>")}
+
+	/*Left*/
+		::-webkit-scrollbar-button:single-button:horizontal:decrement{
+		border-radius:5px 0 0 5px;
+		height:12px;
+		width:12px;
+		background-position:3px 3px;
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='gold'><polygon points='0,50 50,100 50,0'/></svg>")}
+
+		::-webkit-scrollbar-button:single-button:horizontal:decrement:hover{
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='purple'><polygon points='0,50 50,100 50,0'/></svg>")}
+
+		::-webkit-scrollbar-button:single-button:horizontal:decrement:active{
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='white'><polygon points='0,50 50,100 50,0'/></svg>")}
+
+	/*Right*/
+		::-webkit-scrollbar-button:single-button:horizontal:increment{
+		border-radius:0 5px 5px 0;
+		height:12px;
+		width:12px;
+		background-position:3px 3px;
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='gold'><polygon points='0,0 0,100 50,50'/></svg>")}
+
+		::-webkit-scrollbar-button:single-button:horizontal:increment:hover{
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='purple'><polygon points='0,0 0,100 50,50'/></svg>")}
+
+		::-webkit-scrollbar-button:single-button:horizontal:increment:active{
+		background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' fill='white'><polygon points='0,0 0,100 50,50'/></svg>")}
+
+/* Spans */
+	.Blue{color:blue}.Green{color:green}.Red{color:red}
+	.Divider{display:inline-block;height:1.5em;border-left:1px solid purple;margin:0 .5em;vertical-align:middle}
+
+/* SVG */
+	svg{border:2px solid purple;border-radius:8px;display:block;margin:auto}
+	svg:fullscreen{background-color:white;width:100vw;height:100vh}/*;cursor:crosshair*/
+
+	.👻{opacity:0};.👻:hover,.👻:focus{opacity:1} /* make elements in .svg and .html only visible when focused or hovered on */
+
+/* <Math> */
+	.Cancelled-Math{
+		background:linear-gradient(
+			to bottom,
+			transparent calc(50% - .5px), currentColor calc(50% - .5px), currentColor calc(50% + .5px), transparent calc(50% + .5px)
+		)
+	}
+	.Cancelled-Math>munderover>mrow, .Cancelled-Math>munderover>mi,
+		.Cancelled-Math>msup>mn{ text-decoration:line-through; text-decoration-thickness:1px }

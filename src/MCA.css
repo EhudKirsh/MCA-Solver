@@ -1,0 +1,174 @@
+/* IDs */
+	[id^=S_],[id^=F_],#ComparisonIndexTable input{width:30pt}
+	[id^=U_]{width:24pt}
+	#CriteriaSlider,#AlternativesSlider{margin-bottom:0;vertical-align:middle}
+	#RankingMethodControls{display:flex;align-items:center;gap:6px}
+	#RanksTableLayout{display:flex;align-items:flex-start;gap:12pt}
+	#RanksTableLayout>:is(#RanksTable,#ComparisonIndexTable){flex:none}
+	#ComparisonIndexBox:not(:checked)+.Divider,
+	#ComparisonIndexBox:not(:checked)~#ComparisonIndexTitle,
+	#ComparisonIndexBox:not(:checked)~#ComparisonIndexTitle+.Divider,
+	#ComparisonIndexBox:not(:checked)~#DeleteComparisonIndex,
+	body:has(#ComparisonIndexBox:not(:checked)) :is(#ComparisonIndexTable,#ComparisonGraphLayout){display:none}
+	#ComparisonGraphLayout{ display:flex; flex-direction:column; align-items:flex-start; gap:10px; width:500px; margin-top:32px; flex:none }
+	#ComparisonGraphLayout>button{margin:0}
+	#ComparisonSVG{display:block;width:100%;height:auto}
+	body:has(#ComparisonIndexBox:is(:hover,:focus)) :is(
+		#ComparisonIndexTitle,
+		#DeleteComparisonIndex,
+		#ComparisonIndexTable,
+		#ComparisonIndexTable input,
+		#ComparisonGraphLayout>button,
+		#ComparisonSVG
+	){color:yellowgreen;border-color:yellowgreen}
+	#RanksTableLayout tbody tr.MatchingRowHover>td{box-shadow:inset 0 0 0 9999px rgba(128,0,128,.04)}
+	#RanksTableLayout :is(#RanksTable,#ComparisonIndexTable) thead th{height:32pt}
+	#RanksTable th:nth-child(4),#ComparisonIndexTable th:nth-child(-n+2){padding-inline:4pt;white-space:nowrap}
+	#RanksTable tr>:nth-child(4){padding-inline:6pt;white-space:nowrap} /* Alternatively: #RanksTable tr>:nth-child(4){width:65pt;min-width:65pt} */
+	#ComparisonIndexTable tr>:first-child{width:auto;min-width:40pt;max-width:none}
+	#ComparisonIndexTable tbody tr{height:40px}
+	#ComparisonIndexTable tbody td:first-child{background-color:white;color:inherit}
+	#RankingExplanations{width:6in;max-width:40vw}
+	#RankingExplanations .HoverableMessage{display:none;position:static;margin:0}
+	body:has(#WSM:hover) #WSMExplanation,
+	body:has(#WPM:hover) #WPMExplanation,
+	body:has(#PROMETHEE\ I:hover) #PROMETHEE1Explanation,
+	body:has(#PROMETHEE\ II:hover) #PROMETHEE2Explanation{display:block}
+	#WeightingMethodControls{display:flex;align-items:center;gap:6px}
+	#WeightingMethodControls #DeleteWeightsButton{margin:0}
+	#Weights-Table tbody input{width:30pt}
+	#Weights-Table>tfoot>tr:last-child>td:not(:first-child){ font-size:0 }
+	#Weights-Table>tfoot>tr:last-child>td:not(:first-child)::after{ content:attr(data-display); font-size:10pt }
+	tfoot{background-color:white}
+	#ScoresTable{margin-bottom:1em}
+	#Weights-Table tfoot td:not(:first-child),#RanksTable>tbody,#NormalisedScoresTable>tbody{background-color:rgba(255,255,0,0.11);font-size:10pt}
+	#CorrelationBoundaries{display:flex;align-items:flex-end}
+	#CorrelationBoundaries div{padding:4pt;text-align:center}
+	#CorrelationBoundaries input{align-self:flex-end;width:3em;height:fit-content;margin-bottom:3pt;text-align:center}
+	#Reset-Correlation-Boundaries{align-self:flex-end;margin:0 0 4pt 4pt}
+	#Scores\ Correlations\ Table td[tabindex]{cursor:pointer}
+	#Scores\ Correlations\ Table td.CorrelationFocus{outline:2px solid yellowgreen;outline-offset:-2px}
+	#Scores\ Correlations\ Table td.CorrelationHover{outline:2px solid aqua;outline-offset:-2px}
+	#CorrelationGraphLayout{position:relative;width:766px;max-width:100%;min-height:500px}
+	#CorrelationGraphLayout>button{position:absolute;left:0;width:250px;margin:0}
+	#Export-SVG-Graph-Button{top:0}
+	/* #Export-PNG-Graph-Button{top:42px} */
+	#CorrelationFullScreenButton{top:44px}
+	#CorrelationSVG{display:block;width:500px;max-width:calc(100% - 266px);height:auto;aspect-ratio:1;margin:0 0 0 266px}
+	#Bar-Chart .HoverLabel{font-family:Arial,sans-serif;font-size:12px}
+	#CorrelationBoundaries:has(#Reset-Correlation-Boundaries:is(:hover,:focus)) input{border-color:red;color:red}
+	#CorrelationBoundaries input:hover{border-color:aqua}
+	#CorrelationBoundaries input:focus{border-color:yellowgreen}
+	#LowCorrelation{background-color:RGBA(0,255,0,0.05)}
+	#ModerateCorrelation{background-color:RGBA(0,0,255,0.05)}
+	#HighCorrelation{background-color:RGBA(255,0,0,0.05)}
+	td:first-child{background-color:rgb(242,239,248);color:purple;overflow:visible;position:sticky;inset-inline-start:0}
+	#Bar-Chart{display:block;height:auto;margin-inline:0 auto}
+	#Bar-Chart .Axis{stroke:purple;stroke-width:1}
+	/* SVG appearance is embedded in the graph so it is retained when exported. */
+
+	#AutoGenExplanation{width:6in;position:relative}
+	[id^=N_]{width:30pt}
+	body:has(:is(#DeleteWeightsButton,#Weighting\ Method\ Selector):is(:hover,:focus)) :is(#Weights-Table input:not([readonly]),#Weights-Table>tbody td:not(:first-child):not(:has(input[readonly])),#Weights-Table>tfoot>tr:first-child>td:not(:first-child),#Weights-Table>tfoot>tr:last-child>td:not(:first-child)){color:red;border-color:red}
+	:is(#Demos,#UploadLocalStorageLabel,#ImportButton,#Reset-App-Button):is(:hover,:focus,:focus-within) ~ :is(input[type=text],input[type=number],[class=DropdownFilter]),
+	:is(#Demos,#UploadLocalStorageLabel,#ImportButton,#Reset-App-Button):is(:hover,:focus,:focus-within) ~ :is(div,table) :is(input[type=text],input[type=number],[class=DropdownFilter],tfoot td:not(:first-child)){
+		color:red;
+		border-color:red
+	}
+	body:has(:is(#Demos,#UploadLocalStorageLabel,#ImportButton,#Reset-App-Button):is(:hover,:focus,:focus-within)) textarea{
+		color:red;
+		border-color:red
+	}
+	body:has(:is(#Demos,#UploadLocalStorageLabel,#ImportButton,#Reset-App-Button):is(:hover,:focus,:focus-within)) .U_textContentSpans{
+		color:red
+	}body:has(:is(#Ranking-Method-Selector):is(:hover,:focus)) #RanksTable td:not(:first-child){color:red;border-color:red}
+	#Selected_correlation_function,.Correlation-Symbol{color:Purple;font-weight:bold;margin:.25em 0}
+	body:has(#AutoGenUncertaintiesButton:is(:hover,:focus)) [id^=U_]:placeholder-shown{border-color:yellowgreen}
+	#UncertaintyButtons{display:none}
+	#UncertaintiesBox:checked~#UncertaintyButtons{display:inline}
+	body:has(#UncertaintiesLabel:is(:hover,:focus-visible),#UncertaintiesBox:is(:hover,:focus)) #ScoresTable tbody td:not(:first-child){color:yellowgreen}
+	body:has(#UncertaintiesLabel:is(:hover,:focus-visible),#UncertaintiesBox:is(:hover,:focus)) #UncertaintyButtons button{color:yellowgreen;border-color:yellowgreen}
+	body:has(#UncertaintiesLabel:is(:hover,:focus-visible),#UncertaintiesBox:is(:hover,:focus)) [id^=U_]{color:yellowgreen;border-color:yellowgreen}
+	body:has(#ShowWorkingLabel:is(:hover,:focus),#ShowWorkingBox:is(:hover,:focus)) :is(#RanksTable td:nth-child(2),#RanksTable td:nth-child(3),#Working){color:yellowgreen;border-color:yellowgreen}
+	body:has(#AutoGenerateBestAndWorstScores:is(:hover,:focus))
+	#ScoresTable>tfoot input:placeholder-shown{border-color:yellowgreen}
+
+/* IDs & Classes */
+	body:has(#DeleteCriteriaButton:is(:hover,:focus)) [class^=C_],body:has(#DeleteAlternativesButton:is(:hover,:focus)) [class^=A_]{color:red;border-color:red}
+	body:has(#CriteriaSlider + .➖:is(:hover,:focus)) :is(#Weights-Table,#ScoresTable) tr > :last-child{
+		color:red;
+		border-color:red;
+		outline:1px solid red;
+		outline-offset:-1px
+	}
+	body:has(#CriteriaSlider + .➖:is(:hover,:focus)) :is(#Weights-Table,#ScoresTable) tr > :last-child :is(input,textarea){
+		color:red;
+		border-color:red
+	}
+	body:has(#AlternativesSlider + .➖:is(:hover,:focus)) #ScoresTable tbody>tr:last-child>td{
+		color:red;
+		border-color:red;
+		outline:1px solid red;
+		outline-offset:-1px
+	}
+	body:has(#AlternativesSlider + .➖:is(:hover,:focus)) #ScoresTable tbody>tr:last-child :is(input,textarea){
+		color:red;
+		border-color:red
+	}
+	body:has(#DeleteScoresButton:is(:hover,:focus)) :is([id^=S_],[id^=F_],[class^=S_],[class^=R_],[class^=U_]){color:red;border-color:red}
+	body:has(#DeleteComparisonIndex:is(:hover,:focus)) :is(#ComparisonIndexTitle,#ComparisonIndexTable tbody input){color:red;border-color:red}
+
+/* Classes */
+	[class^=C_],[class^=A_]{width:3cm}
+	.HideMidCols td:not(:first-child):not(:last-child){display:none}
+	.HideFlowCols td:nth-child(2),.HideFlowCols td:nth-child(3){display:none}
+	/*The Order Of These Is Such That The Latter Colors Dominate In Conflict Over The Former Colors*/
+	.Aqua{border-color:Aqua}.YellowGreen{border-color:yellowgreen}
+	.Red,.Red td,.Red h3{color:red;border-color:red}
+
+	/* There are only up to 32 criteria and 32 alternatives, so by writing only so many CSS lines below allows for a pure CSS-only solution for
+		sharing the same outline colours for all textareas of the same class on hover and focus */
+	body:has(.C_1:hover) .C_1, body:has(.C_2:hover) .C_2, body:has(.C_3:hover) .C_3, body:has(.C_4:hover) .C_4,
+	body:has(.C_5:hover) .C_5, body:has(.C_6:hover) .C_6, body:has(.C_7:hover) .C_7, body:has(.C_8:hover) .C_8,
+	body:has(.C_9:hover) .C_9, body:has(.C_10:hover) .C_10, body:has(.C_11:hover) .C_11, body:has(.C_12:hover) .C_12,
+	body:has(.C_13:hover) .C_13, body:has(.C_14:hover) .C_14, body:has(.C_15:hover) .C_15, body:has(.C_16:hover) .C_16,
+	body:has(.C_17:hover) .C_17, body:has(.C_18:hover) .C_18, body:has(.C_19:hover) .C_19, body:has(.C_20:hover) .C_20,
+	body:has(.C_21:hover) .C_21, body:has(.C_22:hover) .C_22, body:has(.C_23:hover) .C_23, body:has(.C_24:hover) .C_24,
+	body:has(.C_25:hover) .C_25, body:has(.C_26:hover) .C_26, body:has(.C_27:hover) .C_27, body:has(.C_28:hover) .C_28,
+	body:has(.C_29:hover) .C_29, body:has(.C_30:hover) .C_30, body:has(.C_31:hover) .C_31, body:has(.C_32:hover) .C_32,
+	body:has(.A_1:hover) .A_1, body:has(.A_2:hover) .A_2, body:has(.A_3:hover) .A_3, body:has(.A_4:hover) .A_4,
+	body:has(.A_5:hover) .A_5, body:has(.A_6:hover) .A_6, body:has(.A_7:hover) .A_7, body:has(.A_8:hover) .A_8,
+	body:has(.A_9:hover) .A_9, body:has(.A_10:hover) .A_10, body:has(.A_11:hover) .A_11, body:has(.A_12:hover) .A_12,
+	body:has(.A_13:hover) .A_13, body:has(.A_14:hover) .A_14, body:has(.A_15:hover) .A_15, body:has(.A_16:hover) .A_16,
+	body:has(.A_17:hover) .A_17, body:has(.A_18:hover) .A_18, body:has(.A_19:hover) .A_19, body:has(.A_20:hover) .A_20,
+	body:has(.A_21:hover) .A_21, body:has(.A_22:hover) .A_22, body:has(.A_23:hover) .A_23, body:has(.A_24:hover) .A_24,
+	body:has(.A_25:hover) .A_25, body:has(.A_26:hover) .A_26, body:has(.A_27:hover) .A_27, body:has(.A_28:hover) .A_28,
+	body:has(.A_29:hover) .A_29, body:has(.A_30:hover) .A_30, body:has(.A_31:hover) .A_31, body:has(.A_32:hover) .A_32{
+		border-color:aqua
+	}
+
+	body:has(.C_1:focus) .C_1, body:has(.C_2:focus) .C_2, body:has(.C_3:focus) .C_3, body:has(.C_4:focus) .C_4,
+	body:has(.C_5:focus) .C_5, body:has(.C_6:focus) .C_6, body:has(.C_7:focus) .C_7, body:has(.C_8:focus) .C_8,
+	body:has(.C_9:focus) .C_9, body:has(.C_10:focus) .C_10, body:has(.C_11:focus) .C_11, body:has(.C_12:focus) .C_12,
+	body:has(.C_13:focus) .C_13, body:has(.C_14:focus) .C_14, body:has(.C_15:focus) .C_15, body:has(.C_16:focus) .C_16,
+	body:has(.C_17:focus) .C_17, body:has(.C_18:focus) .C_18, body:has(.C_19:focus) .C_19, body:has(.C_20:focus) .C_20,
+	body:has(.C_21:focus) .C_21, body:has(.C_22:focus) .C_22, body:has(.C_23:focus) .C_23, body:has(.C_24:focus) .C_24,
+	body:has(.C_25:focus) .C_25, body:has(.C_26:focus) .C_26, body:has(.C_27:focus) .C_27, body:has(.C_28:focus) .C_28,
+	body:has(.C_29:focus) .C_29, body:has(.C_30:focus) .C_30, body:has(.C_31:focus) .C_31, body:has(.C_32:focus) .C_32,
+	body:has(.A_1:focus) .A_1, body:has(.A_2:focus) .A_2, body:has(.A_3:focus) .A_3, body:has(.A_4:focus) .A_4,
+	body:has(.A_5:focus) .A_5, body:has(.A_6:focus) .A_6, body:has(.A_7:focus) .A_7, body:has(.A_8:focus) .A_8,
+	body:has(.A_9:focus) .A_9, body:has(.A_10:focus) .A_10, body:has(.A_11:focus) .A_11, body:has(.A_12:focus) .A_12,
+	body:has(.A_13:focus) .A_13, body:has(.A_14:focus) .A_14, body:has(.A_15:focus) .A_15, body:has(.A_16:focus) .A_16,
+	body:has(.A_17:focus) .A_17, body:has(.A_18:focus) .A_18, body:has(.A_19:focus) .A_19, body:has(.A_20:focus) .A_20,
+	body:has(.A_21:focus) .A_21, body:has(.A_22:focus) .A_22, body:has(.A_23:focus) .A_23, body:has(.A_24:focus) .A_24,
+	body:has(.A_25:focus) .A_25, body:has(.A_26:focus) .A_26, body:has(.A_27:focus) .A_27, body:has(.A_28:focus) .A_28,
+	body:has(.A_29:focus) .A_29, body:has(.A_30:focus) .A_30, body:has(.A_31:focus) .A_31, body:has(.A_32:focus) .A_32{
+		border-color:yellowgreen
+	}
+
+/* < > Tags */
+	object{display:block;width:750px;max-width:100%} /*  */
+
+	/* Making sure the first column of every <table> is of equal width. It looks more organised to see the criteria columns directly on top of each other. */
+	table tr>:first-child{ width:3cm; min-width:3cm; max-width:3cm }
+	table tr>:first-child :is(input,textarea){ width:100%; box-sizing:border-box }
