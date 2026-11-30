@@ -7,7 +7,6 @@
 		}
 	],
 	"title": "Multi-Criteria Analysis (MCA) Solver",
-	"version": "v1.0.0",
 	"description": "Self-contained offline web app that solves MCA indices. It features a criteria correlations matrix with Pearson's r and Spearman's ρ correlation functions, uncertainties, and multiple weighting and aggregating methods such as AHP and PROMETHEE. It ranks case studies, plots the final scores, and can export and import the data. It features multiple demonstrations from the MCA literature that verify its calculations and teach how to easily use it. It includes a flowchart that shows the useful outputs of MCA and what inputs each requires.",
 	"access_right": "open",
 	"related_identifiers": [
