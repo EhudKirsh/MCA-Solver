@@ -33,20 +33,6 @@
 		"Correlation of Data",
 		"Uncertainty"
 	],
-	"grants": [
-		{
-			"title": "University Research Excellence Award (REA) Studentship",
-			"funder": {
-				"name": "University of Strathclyde"
-			}
-		},
-		{
-			"title": "Stuart Young Foundation Leo Baeck Awards",
-			"funder": {
-				"name": "Leo Baeck Institute"
-			}
-		}
-	],
 	"license": "GPL-3.0-only",
 	"upload_type": "software",
 	"language": "eng"
