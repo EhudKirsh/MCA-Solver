@@ -36,7 +36,7 @@ The Multi-Criteria Analysis (MCA) Solver is a self-contained offline web app for
 ## Indices Correlation Graph
 <img src="images/2026 Water Supply Vulnerabilities Index (WSVI) - Comparison Index Graph.svg"  width="75%" alt='- This is an alt text for a missing "2026 Water Supply Vulnerabilities Index (WSVI) - Comparison Index Graph.svg" -'>
 
-## Bar Chart of scores and uncertainties
+## Bar chart of scores, uncertainties and comparing indices
 <img src="images/2026 Water Supply Vulnerabilities Index (WSVI) - Bar Chart.svg"  width="95%" alt='- This is an alt text for a missing "2026 Water Supply Vulnerabilities Index (WSVI) - Bar Chart.svg" -'>
 
 
