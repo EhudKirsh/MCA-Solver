@@ -17,8 +17,8 @@
 		<meta charset='utf-8'>
 		<title>MCA Solver</title>
 		<meta http-equiv='Content-Security-Policy' content="connect-src 'none'; img-src data: blob:; font-src 'none'; media-src 'none'; worker-src 'none'; 
-			manifest-src 'none'; form-action 'none'; base-uri 'none'
-		"> <!-- Sandboxes this .html and blocks all of its LAN and WAN network connectivity. This has to be here at the start before any CSS, SVG or JS.
+			manifest-src 'none'; form-action 'none'; base-uri 'none'; script-src 'self';">
+		<!-- Sandboxes this .html and blocks all of its LAN and WAN network connectivity. This has to be here at the start before any CSS, SVG or JS.
 			To be hermetic, every CSS, SVG and JS that the .html uses needs to be embedded as <style>, <svg> and <script> rather than be separate files.
 			These need to be commented out to not cause errors when purposefully using external .css, .svg and .js files:
 			default-src 'none'; child-src 'none'; frame-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'
@@ -30,16 +30,18 @@
 				platform scale, physician scale, bathroom scale, kitchen scale, hanging/spring scale, etc.
 				Hopefully this won't conflict much with a balance scale often symbolizing the justice system.
 			-->
-		<link rel='stylesheet' href='Style.css'>
-		<link rel='stylesheet' href='MCA.css'>
+		<link rel='stylesheet' href='Style.css'><link rel='stylesheet' href='MCA.css'>
 		<meta name='viewport'content='width=device-width,initial-scale=1'> <!-- This improves performance according to the Lighthouse web extension -->
 		<meta name='description'content='An MCA Solver'> <!-- Also needed by the Lighthouse web extension for a perfect 100% score -->
 	</head>
 	<body><main>
-		<div id='AppHeading'><h1>Multi-Criteria Analysis (MCA) Solver</h1><span>v1.0.0</span></div>
+		<div id='AppHeading'><h1>Multi-Criteria Analysis (MCA) Solver</h1><span>v1.0.1</span></div>
+		<a href='' download='MCA-Solver-v1.0.1.html'>🡓 Download this app</a>
+		<span class='Divider'aria-hidden='true'></span>
+		Source: <a href='https://github.com/EhudKirsh/MCA-Solver' target='_blank' rel='noopener noreferrer'>https://github.com/EhudKirsh/MCA-Solver</a>
 		<h2>User Inputs</h2>
 			<h3>Index (optional)</h3>
-			Load up example demos and case studies:
+			Load up demo examples to see how the MCA Solver works:
 			<input id='Demos'class='DropdownFilter'autocomplete='off'>
 			<div class='DropdownDIV'>
 				<p>2026 Water Supply Vulnerabilities Index (WSVI)</p>
@@ -65,24 +67,24 @@
 
 			<br><p id='CSV Explanation' class='ButtonHoverableMessage'>Exports all saved MCA inputs as UTF-8 tabular data. Tabs, commas, quotation marks and line breaks inside values are preserved using quotation marks.</p>
 
-			<br><button type='button'id='Reset-App-Button'>🔄 Reset the app to default</button><br><br>
-			Index Title: <input type='text'id='Title'placeholder='Comparison Title'>
-			<br><br>Index Description:<textarea placeholder='Comparison Description'id='Description'cols='80'></textarea>
+			<br><button type='button'id='Reset-App-Button'>🔄 Delete all the data</button><br><br>
+			Index Title: <input type='text'id='Title'placeholder='Index Title'>
+			<br><br>Index Description:<textarea placeholder='Index Description'id='Description'cols='80'></textarea>
 
 			<h3>Case Studies Specifications/Statistics</h3>
 				&ensp;Number of Criteria: <input id='CriteriaNum' type='number' min=2 max=32 value=4> 
 				<div class='SliderControls'>
 					<input type='range' id='CriteriaSlider' min=2 max=32 value=4>
-					<button class='➖'onclick="const S=gEBID('CriteriaNum');--S.value;S.dispatchEvent(new Ev('input'))"></button>
-					<button class='➕'onclick="const S=gEBID('CriteriaNum');++S.value;S.dispatchEvent(new Ev('input'))"></button>
+					<button class='➖'></button>
+					<button class='➕'></button>
 					&emsp;&emsp;&emsp;&emsp;&emsp;<button id='DeleteCriteriaButton'>Delete All Criteria Names</button>
 				</div>
 
 				&ensp;Number of Case Studies: <input id='AlternativesNum' type='number' min=1 max=32 value=4>
 				<div class='SliderControls'>
 					<input type='range' id='AlternativesSlider' min=1 max=32 value=4>
-					<button class='➖'onclick="const S=gEBID('AlternativesNum');--S.value;S.dispatchEvent(new Ev('input'))"></button>
-					<button class='➕'onclick="const S=gEBID('AlternativesNum');++S.value;S.dispatchEvent(new Ev('input'))"></button>
+					<button class='➖'></button>
+					<button class='➕'></button>
 					&emsp;&emsp;&emsp;&emsp;&emsp;<button id='DeleteAlternativesButton'>Delete All Case Studies Names</button>
 				</div>
 
@@ -98,7 +100,7 @@
 				</span>
 				<p id='AutoGenExplanation' class='ButtonHoverableMessage'><u class='Purple'id='AutoGenTitle'></u><br><span id='AutoGenDescriptor'></span>
 				<br><br><u class='Purple'>Recommendation</u><br><span id='AutoGenRecommendation'></span></p><br>
-				<table id='ScoresTable'>
+				<table id='StatsTable'>
 					<thead><tr><th>\Criteria<br>Case Studies</th></tr></thead>
 					<tbody></tbody>
 					<tfoot><tr><td>Best<br>Threshold</td></tr><tr><td>Worst<br>Threshold</td></tr></tfoot>
@@ -107,7 +109,7 @@
 				<label id='ShowWorkingLabel' for='ShowWorkingBox'>Show the normalised specifications / statistics?</label>
 				<input id='ShowWorkingBox' type='checkbox' role='switch' checked>
 				<div id='Working'>
-					<table id='NormalisedScoresTable'>
+					<table id='NormalisedTable'>
 						<thead><tr><th>\Criteria<br>Case Studies</th></tr></thead>
 						<tbody></tbody>
 					</table>
@@ -154,12 +156,12 @@
 			<div id='CorrelationBoundaries'>
 				<div id='LowCorrelation'>
 					<u>Low Correlation:</u><br>
-					0 &ensp; ≤ &ensp; |<span class='Correlation-Symbol'></span>| &ensp; < &ensp;
+					0 &ensp; ≤ &ensp; |<span class='Correlation-Symbol'></span>| &ensp; &lt; &ensp;
 				</div>
 				<input id='Low-Moderate-Boundary'type='number'min='0.01'max='0.98'step='0.01'value='0.30'>
 				<div id='ModerateCorrelation'>
 					<u>Moderate Correlation:</u><br>
-					&ensp; ≤ &ensp;&ensp; |<span class='Correlation-Symbol'></span>|&ensp; &ensp; < &ensp;
+					&ensp; ≤ &ensp;&ensp; |<span class='Correlation-Symbol'></span>|&ensp; &ensp; &lt; &ensp;
 				</div>
 				<input id='Moderate-High-Boundary'type='number'min='0.02'max='0.99'step='0.01'value='0.60'>
 				<div id='HighCorrelation'>
@@ -176,26 +178,16 @@
 			<div id='CorrelationGraphLayout'>
 				<button id='Export-SVG-Graph-Button'>💾 Save Graph as .svg</button>
 				<!-- <button id='Export-PNG-Graph-Button'>💾 Export Graph as .png</button> -->
-				<button id='CorrelationFullScreenButton'onclick='FullScreen(event)'>View in full-screen</button>
+				<button id='CorrelationFullScreenButton'>View in full-screen</button>
 				<svg id='CorrelationSVG' role='img' viewBox='0 0 500 500'>
-					<style>
-						text{ font-family:Arial,sans-serif; font-size:12px }
-						.Axis{ stroke:purple; stroke-width:1 }
-						.EqualityLine{ stroke:gold; stroke-width:1; stroke-dasharray:5 5 }
-						.BestFitLine{ stroke-width:2 }
-						.PointGuide{ stroke:purple; stroke-width:1; stroke-dasharray:3 3; visibility:hidden }
-						.PointValue{ visibility:hidden }
-						circle{ fill:purple; cursor:pointer }
-						circle:hover{ fill:aqua; stroke:black; stroke-width:2 }
-						circle:is(:focus,.PointFocus){ fill:yellowgreen; stroke:black; stroke-width:2; outline:none }
-						.XAxisLabel,.YAxisLabel{ font-weight:normal }
-					</style>
 					<line x1='45' y1='45' x2='45' y2='455' class='Axis'></line>
 					<line x1='45' y1='455' x2='475' y2='455' class='Axis'></line>
 					<line x1='45' y1='455' x2='475' y2='45' class='EqualityLine'></line>
 
 					<text id='CorrelationHoverLabel' x='8' y='18' text-anchor='start'></text>
-					<text id='CorrelationBestFitLabel' x='260' y='18' text-anchor='middle'></text>
+					<text id='CorrelationBestFitLabel' x='260' y='18' text-anchor='middle'>
+					<tspan x='260'>Focus on a cell in the above Criteria Correlations Matrix</tspan>
+					<tspan x='260' dy='16'>to see its correlation plot</tspan></text>					
 					<text x='492' y='18' text-anchor='end' fill='gold'>y=x</text>
 
 					<text x='45' y='471' text-anchor='middle'>0.0</text> <text x='88' y='471' text-anchor='middle'>0.1</text>
@@ -252,7 +244,7 @@
 			<!-- May Do: PROMETHEE_III, PROMETHEE_IV, PROMETHEE_V, PROMETHEE_VI, ANP, TOPSIS, ELECTRE -->
 			<div id='RanksTableLayout'>
 				<table id='RanksTable'>
-					<caption>Current Index</caption>
+					<caption>Current Index:</caption>
 					<thead>
 						<tr>
 							<th>Case Studies</th>
@@ -265,7 +257,7 @@
 					<tbody></tbody>
 				</table>
 				<table id='ComparisonIndexTable'>
-					<caption>Comparison Index</caption>
+					<caption>Comparison Index:</caption>
 					<thead>
 						<tr>
 							<th>Scores</th>
@@ -277,20 +269,8 @@
 				</table>
 				<div id='ComparisonGraphLayout'>
 					<button id='Export-SVG-Comparison-Graph-Button'>💾 Save Graph as .svg</button>
-					<button id='ComparisonGraphFullScreenButton'onclick='FullScreen(event)'>View in full-screen</button>
+					<button id='ComparisonGraphFullScreenButton'>View in full-screen</button>
 					<svg id='ComparisonSVG' role='img' viewBox='0 0 500 500'>
-						<style>
-							text{font-family:Arial,sans-serif;font-size:12px}
-							.Axis{stroke:purple;stroke-width:1}
-							.EqualityLine{stroke:gold;stroke-width:1;stroke-dasharray:5 5}
-							.BestFitLine{stroke-width:2}
-							.PointGuide{stroke:purple;stroke-width:1;stroke-dasharray:3 3;visibility:hidden}
-							.PointValue{visibility:hidden}
-							circle{fill:purple;cursor:pointer}
-							circle:hover{fill:aqua;stroke:black;stroke-width:2}
-							circle:is(:focus,.PointFocus){fill:yellowgreen;stroke:black;stroke-width:2;outline:none}
-							.XAxisLabel,.YAxisLabel{font-weight:normal}
-						</style>
 						<line x1='45' y1='45' x2='45' y2='455' class='Axis'></line>
 						<line x1='45' y1='455' x2='475' y2='455' class='Axis'></line>
 						<line x1='45' y1='455' x2='475' y2='45' class='EqualityLine'></line>
@@ -389,7 +369,7 @@
 					</p>
 				</div>
 			</div>
-			<br>The higher the scores the better. Rank 1 is the best.
+			<br>The higher the scores, the better. Rank 1 is the best.
 			
 			<label for='GraphPercentagesBox'>Show percentages?</label>
 				<!-- May Do: Move this to Normalised Statistics - Intermediate Work so it'll switch fractions with percentages from that point -->
@@ -400,7 +380,7 @@
 			<span class='Divider'aria-hidden='true'></span>
 			<button id='Export-SVG-Bar-Chart-Button'>💾 Save Bar Chart as .svg</button>
 			<span class='Divider'aria-hidden='true'></span>
-			<button id='BarChartFullScreenButton'onclick='FullScreen(event)'>View in full-screen</button>
+			<button id='BarChartFullScreenButton'>View in full-screen</button>
 			<!-- <button id='Export-PNG-Bar-Chart-Button'>💾 Export Bar Chart as .png</button> -->
 
 			<svg id='Bar-Chart' role='img'viewBox='0 0 1100 169'height='169'>
@@ -409,155 +389,6 @@
 				<g id='BarChartContents'></g>
 			</svg>
 		<hr>
-		<h2>Documentation<!--  and User Guide --></h2>
-			<!-- Possibly make this section a collapsible. Also, repeat this section in the README.md. -->
-			<h5>MCA Flowchart</h5>
-				<object data='../images/MCA-Flowchart.svg' type='image/svg+xml'>- This is an alt text for a missing MCA-Flowchart.svg -</object><br>
-				This flowchart sheds light on a new perspective to better understand the relation between inputs, methods, and outputs in MCA. Arrows represent dependence on inputs. Arrows originate from inputs, point at outputs, and go through a method if applicable. A blue arrow is always applied, whereas a red arrow is optional and method-dependent. In the STD_EV and Entropy weighting methods, the weights depend on the statistics.
-
-			<h5>Uncertainties</h5>
-				WSM uncertainty equation:
-					<math display='block'>
-						<mi mathvariant='normal'>Δ</mi><mi mathvariant='normal'>F</mi>
-						<mo>=</mo>
-						<msqrt>
-							<mrow>
-								<munderover>
-									<mo>∑</mo>
-									<mrow><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
-									<mi mathvariant='normal'>n</mi>
-								</munderover>
-								<msup>
-									<mrow>
-										<mo>(</mo>
-										<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
-										<mo>·</mo>
-										<mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
-										<mo>)</mo>
-									</mrow>
-									<mn>2</mn>
-								</msup>
-								<mrow class='Cancelled-Math'>
-									<mo class='Cancelled-Math-Text'>+</mo>
-									<munderover>
-										<mo class='Cancelled-Math-Symbol'>∑</mo>
-										<mrow class='Cancelled-Math-Text'><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
-										<mi class='Cancelled-Math-Text' mathvariant='normal'>n</mi>
-									</munderover>
-									<msup>
-										<mrow class='Cancelled-Math-Term'>
-											<mo>(</mo>
-											<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
-											<mo>·</mo>
-											<mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
-											<mo>)</mo>
-										</mrow>
-										<mn class='Cancelled-Math-Text'>2</mn>
-									</msup>
-								</mrow>
-							</mrow>
-						</msqrt>
-					</math>
-					<br>
-					<math display='block'>
-						<mtext>Where:</mtext><mo> </mo>
-						<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
-						<mo>=</mo>
-						<mfrac>
-							<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
-							<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub></mrow>
-						</mfrac>
-						<mo> ,</mo>
-						<mspace width='.5em'></mspace>
-						<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
-						<mo>=</mo>
-						<mfrac>
-							<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
-							<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub></mrow>
-						</mfrac>
-					</math>
-					<br><br>
-				WPM uncertainty equation:
-					<math display='block'>
-						<mi mathvariant='normal'>Δ</mi><mi mathvariant='normal'>F</mi>
-						<mo>=</mo>
-						<mi mathvariant='normal'>F</mi>
-						<mo>·</mo>
-						<msqrt>
-							<mrow>
-								<munderover>
-									<mo>∑</mo>
-									<mrow><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
-									<mi mathvariant='normal'>n</mi>
-								</munderover>
-								<msup>
-									<mrow>
-										<mo>(</mo>
-										<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
-										<mo>·</mo>
-										<mfrac>
-											<mrow><mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub></mrow>
-											<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
-										</mfrac>
-										<mo>)</mo>
-									</mrow>
-									<mn>2</mn>
-								</msup>
-								<mrow class='Cancelled-Math'>
-									<mo class='Cancelled-Math-Text'>+</mo>
-									<munderover>
-										<mo class='Cancelled-Math-Symbol'>∑</mo>
-										<mrow class='Cancelled-Math-Text'><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
-										<mi class='Cancelled-Math-Text' mathvariant='normal'>n</mi>
-									</munderover>
-									<msup>
-										<mrow class='Cancelled-Math-Term'>
-											<mo>(</mo>
-											<mi mathvariant='normal'>ln(</mi>
-											<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub><mi mathvariant='normal'>)</mi>
-											<mo>·</mo>
-											<mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
-											<mo>)</mo>
-										</mrow>
-										<mn class='Cancelled-Math-Text'>2</mn>
-									</msup>
-								</mrow>
-							</mrow>
-						</msqrt>
-					</math>
-					<br>
-					<math display='block'>
-						<mtext>Where: </mtext><mo> </mo>
-						<mfrac>
-							<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
-							<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
-						</mfrac>
-						<mo>=</mo>
-						<mfrac>
-							<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
-							<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub></mrow>
-						</mfrac>
-						<mo>·</mo>
-						<mfrac><mn>1</mn><mi mathvariant='normal'>F</mi></mfrac>
-						<mo> ,</mo>
-						<mspace width='.5em'></mspace>
-						<mi mathvariant='normal'>ln(</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub><mi mathvariant='normal'>)</mi>
-						<mo>=</mo>
-						<mfrac>
-							<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
-							<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub></mrow>
-						</mfrac>
-						<mo>·</mo>
-						<mfrac><mn>1</mn><mi mathvariant='normal'>F</mi></mfrac>
-					</math>
-					<br>ΔW is zero because weights aren't determined with real world measurement tools like the statistics S. Uncertainties are caused by inaccuracies in real world measurement tools. Therefore, the parts of the uncertainty equations that are multiplied by ΔW is cancelled out.
-
-
-				<br><br><u>WPM uncertainty verification calculation example - Paris in the 2026 Water Supply Vulnerabilities Index (WSVI):</u>
-				<br>0.22*((0.07*0.2/0.4)**2+(0.21*0/0.25)**2+(0.14*0/0.5)**2+(0.07*0.02/0.47)**2+(0.07*0/0.55)**2+(0.21*0.01/0.01)**2+(0.21*0.03/0.94)**2)**0.5 = 0.047
-				
-			<h5>Trivia Notes</h5>
-				The sign of the gradient of the best fit line on the normalised correlations graph for moderate and high correlations is the same as the sign of the Pearson's r or Spearman's ρ correlation when either both or neither of the criteria reward higher statistics numbers. The sign is the opposite when only one. E.g. Water Stress prefers lower values and Soil Moisture Content prefers higher values, and their raw statistics have a high negative correlation of -0.68 r (they both measure drought), so their normalised best fit line has a positive gradient.
 	</main></body>
 	<script src='EventFunctions.js'></script>
 	<script src='DropdownFiltersEventListeners.js'defer></script>
