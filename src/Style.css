@@ -8,20 +8,10 @@
 	hr:after{background:#fff;content:'§';padding:0 4px;position:relative;top:-13px}
 	.NoSymbol_hr:after{content:'';padding:0}
 
-	/* 🖨️ Ctrl+P printing page as .pdf: break a page specifically when 2 section meet */
-		section{border:solid purple;width:min-content;max-width:calc(100vw - 2rem);height:fit-content;float:left;padding:0.25% 1% 1%;margin:9px 9px 9px 0;border-radius:4px;box-sizing:border-box;overflow-x:auto}
-	@media print { /* When Ctrl+P printing page as .pdf,  */
-		section {float: none; width: auto; height: auto; display: block; break-after: page; page-break-after: always}
-		section:last-of-type {break-after: auto; page-break-after: auto}
-	}
-	/* @page { size: A4 landscape } */ /* By forcing size and orientation, this blocks "More settings" unfortunately in the print window. */
-
-	@page landscape-page { size: landscape }
-	@media print { section.wide { page: landscape-page } }
-
 /* Title & Headings */
 	h1,h2,h3,h4,h5,h6,.NoPaddingHeading{font-family:Calibri;color:purple;margin:0 5px;text-decoration:underline}
 	#AppHeading{display:flex;align-items:baseline;gap:.5em}
+	#SourceLinks{display:flex;align-items:center;height:29px}
 	h1{font-size:34pt;text-align:left;margin-bottom:12pt}
 	h2{font-size:28pt;/*text-align:center;*/margin:12pt 0}
 	h3{font-size:20pt;margin:20px 0 10px}
@@ -114,7 +104,8 @@
 	.InvisibleTable table,.InvisibleTable tbody,.InvisibleTable tr,.InvisibleTable td{margin:0;padding:0;height:100%}
 
 /* Buttons, Checkboxes & Selects Inputs */
-	[type='file']{display:none}
+	[hidden]{display:none}
+	[type='file'],.🡓[hidden]{display:none}
 	label,button,a[download]{
 		display:inline-block;font-family:Arial;border:1px solid purple;border-radius:3px;
 		padding:5px 8px;margin:12px 2pt 7px;
@@ -122,6 +113,7 @@
 		background:rgba(128,128,128,0.099);text-decoration:none;color:black
 	}
 
+	a[download]{margin-top:0;margin-bottom:0}
 	label:hover,button:hover,a[download]:hover,label:focus,button:focus,a[download]:focus{border:2px solid purple}
 
 	[type='checkbox']{accent-color:purple;height:12pt;width:12pt}
@@ -132,14 +124,9 @@
 
 	select>option:checked{background-color:purple;color:gold}
 
-
-	#⬇️{display:block;margin-top:1em}
 	#Description{display:block}
 
 	/* Emoji Text Contents */
-		#🖨️::after{content:'🖨️ Print Page as .pdf (Ctrl+P)'}
-		#⬇️::after{content:'⬇️ Download this app as a self-contained .html file (Ctrl+S)'}
-
 		.↕.⋮⋮{width:0}
 		.↕::after{content:'↕'}
 		.⋮⋮::after{content:'⋮⋮'}
