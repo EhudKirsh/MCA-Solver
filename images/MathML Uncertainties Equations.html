@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang='en'>
+	<head><link rel='stylesheet' href='../src/Style.css'></head> <!-- The styling is needed for the strikethrough that cancels out part of the equations. -->
+	<h5>Uncertainties</h5>
+		WSM uncertainty equation:
+		<math display='block'>
+			<mi mathvariant='normal'>Δ</mi><mi mathvariant='normal'>F</mi>
+			<mo>=</mo>
+			<msqrt>
+				<mrow>
+					<munderover>
+						<mo>∑</mo>
+						<mrow><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
+						<mi mathvariant='normal'>n</mi>
+					</munderover>
+					<msup>
+						<mrow>
+							<mo>(</mo>
+							<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+							<mo>·</mo>
+							<mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
+							<mo>)</mo>
+						</mrow>
+						<mn>2</mn>
+					</msup>
+					<mrow class='Cancelled-Math'>
+						<mo class='Cancelled-Math-Text'>+</mo>
+						<munderover>
+							<mo class='Cancelled-Math-Symbol'>∑</mo>
+							<mrow class='Cancelled-Math-Text'><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
+							<mi class='Cancelled-Math-Text' mathvariant='normal'>n</mi>
+						</munderover>
+						<msup>
+							<mrow class='Cancelled-Math-Term'>
+								<mo>(</mo>
+								<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
+								<mo>·</mo>
+								<mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+								<mo>)</mo>
+							</mrow>
+							<mn class='Cancelled-Math-Text'>2</mn>
+						</msup>
+					</mrow>
+				</mrow>
+			</msqrt>
+		</math>
+		<br>
+		<math display='block'>
+			<mtext>Where:</mtext><mo> </mo>
+			<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+			<mo>=</mo>
+			<mfrac>
+				<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
+				<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub></mrow>
+			</mfrac>
+			<mo> ,</mo>
+			<mspace width='.5em'></mspace>
+			<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
+			<mo>=</mo>
+			<mfrac>
+				<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
+				<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub></mrow>
+			</mfrac>
+		</math>
+		<br><br>
+	WPM uncertainty equation:
+		<math display='block'>
+			<mi mathvariant='normal'>Δ</mi><mi mathvariant='normal'>F</mi>
+			<mo>=</mo>
+			<mi mathvariant='normal'>F</mi>
+			<mo>·</mo>
+			<msqrt>
+				<mrow>
+					<munderover>
+						<mo>∑</mo>
+						<mrow><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
+						<mi mathvariant='normal'>n</mi>
+					</munderover>
+					<msup>
+						<mrow>
+							<mo>(</mo>
+							<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+							<mo>·</mo>
+							<mfrac>
+								<mrow><mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub></mrow>
+								<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
+							</mfrac>
+							<mo>)</mo>
+						</mrow>
+						<mn>2</mn>
+					</msup>
+					<mrow class='Cancelled-Math'>
+						<mo class='Cancelled-Math-Text'>+</mo>
+						<munderover>
+							<mo class='Cancelled-Math-Symbol'>∑</mo>
+							<mrow class='Cancelled-Math-Text'><mi mathvariant='normal'>i</mi><mo>=</mo><mn>1</mn></mrow>
+							<mi class='Cancelled-Math-Text' mathvariant='normal'>n</mi>
+						</munderover>
+						<msup>
+							<mrow class='Cancelled-Math-Term'>
+								<mo>(</mo>
+								<mi mathvariant='normal'>ln(</mi>
+								<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub><mi mathvariant='normal'>)</mi>
+								<mo>·</mo>
+								<mi mathvariant='normal'>Δ</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+								<mo>)</mo>
+							</mrow>
+							<mn class='Cancelled-Math-Text'>2</mn>
+						</msup>
+					</mrow>
+				</mrow>
+			</msqrt>
+		</math>
+		<br>
+		<math display='block'>
+			<mtext>Where: </mtext><mo> </mo>
+			<mfrac>
+				<msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub>
+				<msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub>
+			</mfrac>
+			<mo>=</mo>
+			<mfrac>
+				<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
+				<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub></mrow>
+			</mfrac>
+			<mo>·</mo>
+			<mfrac><mn>1</mn><mi mathvariant='normal'>F</mi></mfrac>
+			<mo> ,</mo>
+			<mspace width='.5em'></mspace>
+			<mi mathvariant='normal'>ln(</mi><msub><mi mathvariant='normal'>S</mi><mi mathvariant='normal'>i</mi></msub><mi mathvariant='normal'>)</mi>
+			<mo>=</mo>
+			<mfrac>
+				<mrow><mi mathvariant='normal'>∂</mi><mi mathvariant='normal'>F</mi></mrow>
+				<mrow><mi mathvariant='normal'>∂</mi><msub><mi mathvariant='normal'>W</mi><mi mathvariant='normal'>i</mi></msub></mrow>
+			</mfrac>
+			<mo>·</mo>
+			<mfrac><mn>1</mn><mi mathvariant='normal'>F</mi></mfrac>
+		</math>
+</html>
