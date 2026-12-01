@@ -65,13 +65,10 @@
 /* Tables */
 	table{border:2pt solid purple;border-spacing:0;border-radius:4pt;margin-top:8px;text-align:center;font-family:Arial;font-size:10pt;table-layout:fixed}
 	:is(td,th){border:1pt solid gold;min-width:40pt;overflow:hidden;text-overflow:ellipsis;white-space:pre-wrap}
-
 	/* Highlight the row and column of the cell that's hovered on. */
 		tr:hover{box-shadow:inset 0 0 0 9999px rgba(128,0,128,.04)} /* The row. */
-
+		
 		/* The column, up to the 32nd in any table. */
-		td,th{border:1pt solid gold;min-width:40pt;overflow:hidden;text-overflow:ellipsis;white-space:pre-wrap}
-		tr:hover{box-shadow:inset 0 0 0 9999px rgba(128,0,128,.04)}
 		table:has(:is(td,th):nth-child(1):hover) tr>:nth-child(1),table:has(:is(td,th):nth-child(2):hover) tr>:nth-child(2),
 		table:has(:is(td,th):nth-child(3):hover) tr>:nth-child(3),table:has(:is(td,th):nth-child(4):hover) tr>:nth-child(4),
 		table:has(:is(td,th):nth-child(5):hover) tr>:nth-child(5),table:has(:is(td,th):nth-child(6):hover) tr>:nth-child(6),
@@ -118,13 +115,14 @@
 
 /* Buttons, Checkboxes & Selects Inputs */
 	[type='file']{display:none}
-	label,button{
+	label,button,a[download]{
 		display:inline-block;font-family:Arial;border:1px solid purple;border-radius:3px;
 		padding:5px 8px;margin:12px 2pt 7px;
 		outline:none;cursor:pointer;text-shadow:1px 1px #fff;font-weight:700;font-size:10pt;
-		background:rgba(128,128,128,0.099)
+		background:rgba(128,128,128,0.099);text-decoration:none;color:black
 	}
-	label:hover,button:hover,label:focus,button:focus{border:2px solid purple}
+
+	label:hover,button:hover,a[download]:hover,label:focus,button:focus,a[download]:focus{border:2px solid purple}
 
 	[type='checkbox']{accent-color:purple;height:12pt;width:12pt}
 	[type='checkbox']:hover,[type='checkbox']:focus{accent-color:red}
@@ -240,7 +238,7 @@
 	svg{border:2px solid purple;border-radius:8px;display:block;margin:auto}
 	svg:fullscreen{background-color:white;width:100vw;height:100vh}/*;cursor:crosshair*/
 
-	.👻{opacity:0};.👻:hover,.👻:focus{opacity:1} /* make elements in .svg and .html only visible when focused or hovered on */
+	.👻{opacity:0}.👻:hover,.👻:focus{opacity:1} /* make elements in .svg and .html only visible when focused or hovered on */
 
 /* <Math> */
 	.Cancelled-Math{
@@ -251,3 +249,6 @@
 	}
 	.Cancelled-Math>munderover>mrow, .Cancelled-Math>munderover>mi,
 		.Cancelled-Math>msup>mn{ text-decoration:line-through; text-decoration-thickness:1px }
+
+/* 🔗 URL links */
+	a{color:blue} /* There's no way to reset the colour of 'visited' to blue when pressing F5 with pure CSS, so I don't bother. */
