@@ -67,13 +67,13 @@ let RankingFrame=0,ScoreScale=1
 	,Sum=A=>{let L=A.length,Σ=0;do{Σ+=A[--L]}while(L>0);return Σ} // Sum total of array A, e.g. Sum([3,4,4,5,12]) //➜ 28
 
 // Elements IDs:
-	,Demos=gEBID('Demos'),WeightsTable=gEBID('Weights-Table'),ScoresTable=gEBID('ScoresTable')
+	,Demos=gEBID('Demos'),WeightsTable=gEBID('Weights-Table'),StatsTable=gEBID('StatsTable')
 	,ScoresCorrelationsTable=gEBID('Scores Correlations Table')
 	,WeightingMethodSelector=gEBID('Weighting Method Selector')
 	,WeightingExplanation=gEBID('Weighting Explanation')
 	,RankingMethodSelector=gEBID('Ranking-Method-Selector')
 	,ScoresNormalisationBox=gEBID('ScoresNormalisationBox')
-	,RanksTable=gEBID('RanksTable'),NormalisedScoresTable=gEBID('NormalisedScoresTable')
+	,RanksTable=gEBID('RanksTable'),NormalisedTable=gEBID('NormalisedTable')
 	,ComparisonIndexTable=gEBID('ComparisonIndexTable')
 	,ComparisonIndexBox=gEBID('ComparisonIndexBox')
 	,ComparisonIndexTitle=gEBID('ComparisonIndexTitle')
@@ -146,14 +146,17 @@ let RankingFrame=0,ScoreScale=1
 		CorrelationSVGContents.replaceChildren()
 		CorrelationXAxisLabel.textContent=''
 		CorrelationYAxisLabel.textContent=''
-		CorrelationBestFitLabel.textContent=''
-		ClearCorrelationPoint()
-	}
+		CorrelationBestFitLabel.style.fill='black'
+		CorrelationBestFitLabel.replaceChildren(
+			SVGElement('tspan',{x:260},'Focus on a cell in the above Criteria Correlations Matrix')
+			,SVGElement('tspan',{x:260,dy:16},'to see its correlation plot')
+		)
+		ClearCorrelationPoint()	}
 	,PlotCorrelationSVG=Cell=>{
 		if(!Cell?.dataset.x||!Cell?.dataset.y)return ClearCorrelationSVG()
 		const XCriterion=Number(Cell.dataset.x),YCriterion=Number(Cell.dataset.y)
-		,Rows=NormalisedScoresTable.tBodies[0].rows
-		,RawRows=ScoresTable.tBodies[0].rows
+		,Rows=NormalisedTable.tBodies[0].rows
+		,RawRows=StatsTable.tBodies[0].rows
 		,Points=[]
 		for(let Alternative=0;Alternative<Rows.length;++Alternative){
 			const XText=Rows[Alternative].cells[XCriterion].firstChild.textContent
@@ -170,7 +173,11 @@ let RankingFrame=0,ScoreScale=1
 			}
 		}
 		CorrelationSVGContents.replaceChildren()
-		CorrelationBestFitLabel.textContent=''
+		CorrelationBestFitLabel.style.fill='black'
+		CorrelationBestFitLabel.replaceChildren(
+			SVGElement('tspan',{x:260},'Focus on a cell in the above Criteria Correlations Matrix')
+			,SVGElement('tspan',{x:260,dy:16},'to see its correlation plot')
+		)
 		ClearCorrelationPoint()
 		if(!Points.length){
 			CorrelationXAxisLabel.textContent=''
@@ -184,8 +191,8 @@ let RankingFrame=0,ScoreScale=1
 		,XMinimum=0,XMaximum=1,YMinimum=0,YMaximum=1
 		,ScaleX=Value=>Left+Value*(Width-Left-Right)
 		,ScaleY=Value=>Height-Bottom-Value*(Height-Top-Bottom)
-		,XName=NormalisedAxisName(ScoresTable.rows[0].cells[XCriterion].firstChild.value)||`Criterion ${XCriterion}`
-		,YName=NormalisedAxisName(ScoresTable.rows[0].cells[YCriterion].firstChild.value)||`Criterion ${YCriterion}`
+		,XName=NormalisedAxisName(StatsTable.rows[0].cells[XCriterion].firstChild.value)||`Criterion ${XCriterion}`
+		,YName=NormalisedAxisName(StatsTable.rows[0].cells[YCriterion].firstChild.value)||`Criterion ${YCriterion}`
 		// Match the matrix coefficient while retaining normalised graph coordinates.
 		,Correlation=(CorrelationFunctionCheckbox.checked?SpearmanCorrelation:PearsonCorrelation)(RawXValues,RawYValues)
 		,Magnitude=Math.abs(Correlation)
@@ -338,10 +345,10 @@ let RankingFrame=0,ScoreScale=1
 			&&!RankingMethod.startsWith('P')
 			&&!['STD_EV','Entropy'].includes(WeightingMethodSelector.value)
 		,Weights=Arr.from(WeightsTable.tFoot.rows[1].cells).slice(1).map(Cell=>Numb(Cell.textContent))
-		,NormalisedRows=NormalisedScoresTable.tBodies[0].rows
+		,NormalisedRows=NormalisedTable.tBodies[0].rows
 		,RankRows=RanksTable.tBodies[0].rows
-		,Names=Arr.from(ScoresTable.tBodies[0].rows).map((Row,Alternative)=>Row.cells[0].firstChild.value||`Alternative ${Alternative+1}`)
-		,CriterionNames=Arr.from(NormalisedScoresTable.rows[0].cells).slice(1).map((Cell,Criterion)=>Cell.firstChild.value||`Criterion ${Criterion+1}`)
+		,Names=Arr.from(StatsTable.tBodies[0].rows).map((Row,Alternative)=>Row.cells[0].firstChild.value||`Alternative ${Alternative+1}`)
+		,CriterionNames=Arr.from(NormalisedTable.rows[0].cells).slice(1).map((Cell,Criterion)=>Cell.firstChild.value||`Criterion ${Criterion+1}`)
 		,RawScores=Arr.from(RankRows).map(Row=>Numb(Row.cells[3].firstChild.dataset.value??Row.cells[3].firstChild.textContent))
 
 		,RawUncertaintyValues=Arr.from(RankRows).map(Row=>Uncertainties?Numb(Row.cells[3].lastChild.textContent):0)
@@ -694,7 +701,7 @@ let RankingFrame=0,ScoreScale=1
 	,UpdateCorrelations=()=>{
 		const Criteria=WeightsTable.tHead.rows[0].cells.length-1
 			,Scores=Array.from({length:Criteria},(_,Criterion)=>
-				Arr.from(ScoresTable.tBodies[0].rows).map(Row=>
+				Arr.from(StatsTable.tBodies[0].rows).map(Row=>
 					Row.cells[Criterion+1].firstChild.value.trim()
 				)
 			)
@@ -862,7 +869,7 @@ let RankingFrame=0,ScoreScale=1
 		}
 			,ShowPoint=Point=>{
 				const X=ScaleX(Point.X),Y=ScaleY(Point.Y)
-				,Name=ScoresTable.tBodies[0].rows[Point.Alternative].cells[0].firstChild.value
+				,Name=StatsTable.tBodies[0].rows[Point.Alternative].cells[0].firstChild.value
 					||`Alternative ${Point.Alternative+1}`
 				HoverLabel.textContent=Name
 				XGuide.setAttribute('x1',X)
@@ -887,7 +894,7 @@ let RankingFrame=0,ScoreScale=1
 				,r:5
 				,tabindex:0
 				,focusable:'true'
-				,'data-name':ScoresTable.tBodies[0].rows[Point.Alternative].cells[0].firstChild.value
+				,'data-name':StatsTable.tBodies[0].rows[Point.Alternative].cells[0].firstChild.value
 					||`Alternative ${Point.Alternative+1}`
 				,'data-x-value':Point.X.toFixed(1)
 				,'data-y-value':Point.Y.toFixed(1)
@@ -948,13 +955,13 @@ let RankingFrame=0,ScoreScale=1
 	,Ranking=()=>{
 		const Weights=Arr.from(WeightsTable.querySelectorAll('tfoot > tr:last-child > td:not(:first-child)')).map(Score=>Score=Numb(Score.textContent)||0)
 		UpdateCorrelations()
-		if(Arr.from(NormalisedScoresTable.tBodies[0].rows).every(Row=>
+		if(Arr.from(NormalisedTable.tBodies[0].rows).every(Row=>
 			Arr.from(Row.cells).slice(1).every(Score=>
 				Score.firstChild?.textContent!=''
 				&&Number.isFinite(Number(Score.firstChild.textContent))
 			)
 		)/*&&Weights.every(Weight=>Weight>0)*/){
-			const Criteria=WeightsTable.tHead.rows[0].cells.length-1,Alternatives=ScoresTable.tBodies[0].rows.length
+			const Criteria=WeightsTable.tHead.rows[0].cells.length-1,Alternatives=StatsTable.tBodies[0].rows.length
 			,RankstBodyRows=RanksTable.tBodies[0].rows
 			,RankingMethod=RankingMethodSelector.value
 			,Uncertainties=UncertaintiesBox.checked
@@ -965,10 +972,10 @@ let RankingFrame=0,ScoreScale=1
 
 			for(let Alternative=0;Alternative<Alternatives;){
 				Uncertainties&&(NormalisedUncertainties[Alternative]=
-					Arr.from(NormalisedScoresTable.querySelectorAll('tbody > tr:nth-child('+(Alternative+1)+') > td:not(:first-child)')).map(
+					Arr.from(NormalisedTable.querySelectorAll('tbody > tr:nth-child('+(Alternative+1)+') > td:not(:first-child)')).map(
 						Score=>Numb(Score=Score.lastChild.dataset.value??Score.lastChild.textContent)))
 				NormalisedSpecs[Alternative]=
-					Arr.from(NormalisedScoresTable.querySelectorAll('tbody > tr:nth-child('+(++Alternative)+') > td:not(:first-child)')).map(
+					Arr.from(NormalisedTable.querySelectorAll('tbody > tr:nth-child('+(++Alternative)+') > td:not(:first-child)')).map(
 						Score=>Numb(Score=Score.firstChild.dataset.value??Score.firstChild.textContent))
 			}
 
@@ -1091,16 +1098,16 @@ let RankingFrame=0,ScoreScale=1
 		})
 	}
 	,ScoresInput=ev=>{
-		const Alternatives=ScoresTable.tBodies[0].rows.length,Col = ev.target.parentNode.cellIndex
+		const Alternatives=StatsTable.tBodies[0].rows.length,Col = ev.target.parentNode.cellIndex
 		,CriteriaScores=Arr.from(
-			ScoresTable.querySelectorAll(`td:nth-child(${Col+1}) > input:first-child`)
+			StatsTable.querySelectorAll(`td:nth-child(${Col+1}) > input:first-child`)
 		).map(Score=>Score.value.trim())
 			.filter(Value=>Value!==''&&Number.isFinite(Number(Value)))
 			.map(Number)
 
 		if(CriteriaScores.length==Alternatives+2){
 			const BestScore=CriteriaScores.at(-2),WorstScore=CriteriaScores.at(-1)
-			,NormalisedRows=NormalisedScoresTable.rows
+			,NormalisedRows=NormalisedTable.rows
 			,Uncertainties=UncertaintiesBox.checked,Range=BestScore-WorstScore
 			let Row=0
 			if(BestScore!=WorstScore){
@@ -1126,7 +1133,7 @@ let RankingFrame=0,ScoreScale=1
 			}else{while(++Row<=Alternatives)NormalisedRows[Row].cells[Col].textContent='Error: BestScore = WorstScore'}
 			ScheduleRanking()
 		}else{
-			Delete1stAndLastChildren(dqSA('#NormalisedScoresTable>tbody td:nth-child('+(Col+1)+'),#RanksTable>tbody td:not(:first-child)'))
+			Delete1stAndLastChildren(dqSA('#NormalisedTable>tbody td:nth-child('+(Col+1)+'),#RanksTable>tbody td:not(:first-child)'))
 			ScheduleRanking()
 		}
 		// Automatic raw weights depend on raw scores, not best and worst scores.
@@ -1135,7 +1142,7 @@ let RankingFrame=0,ScoreScale=1
 		const IN = ev.target.value, ID = ev.target.id; IN==''?lS.removeItem(ID):lS.setItem(ID,IN)
 	}
 	,ReRank=()=>{
-		const Alt1Scores=ScoresTable.tFoot.rows[1].getElementsByTagName('input')//dqSA('[id^=S_A1]')
+		const Alt1Scores=StatsTable.tFoot.rows[1].getElementsByTagName('input')//dqSA('[id^=S_A1]')
 		for(let S=Alt1Scores.length;--S>=0;)Alt1Scores[S].dispatchEvent(new Ev('input'))
 	}
 	,DisplayNormalisedWeight=(Cell,Weight)=>{
@@ -1153,7 +1160,7 @@ let RankingFrame=0,ScoreScale=1
 		].includes(WeightingMethodSelector.value)
 		/*--------------Relative Weights/Sum Of Weights Ratios--------------*/
 
-			const Criteria=WeightsTable.tHead.rows[0].cells.length-1,Alternatives=ScoresTable.tBodies[0].rows.length
+			const Criteria=WeightsTable.tHead.rows[0].cells.length-1,Alternatives=StatsTable.tBodies[0].rows.length
 			,Weights_tFootRows=WeightsTable.tFoot.rows,WeightingMethod=WeightingMethodSelector.value,Scores=[]
 			let RelativeWeights=[]
 			switch(WeightingMethod){
@@ -1187,7 +1194,7 @@ let RankingFrame=0,ScoreScale=1
 				break;case 'STD_EV':
 					for(let C=-1;++C<Criteria;){
 						const Values=Arr.from(
-							ScoresTable.querySelectorAll('tbody td:nth-child('+(C+2)+') input:first-child')
+							StatsTable.querySelectorAll('tbody td:nth-child('+(C+2)+') input:first-child')
 						).map(Score=>Score.value.trim())
 
 						if(
@@ -1204,7 +1211,7 @@ let RankingFrame=0,ScoreScale=1
 				break;case 'Entropy':
 					for(let C=-1;++C<Criteria;)
 						Scores[C]=Arr.from(
-							ScoresTable.querySelectorAll('tbody td:nth-child('+(C+2)+') input:first-child')
+							StatsTable.querySelectorAll('tbody td:nth-child('+(C+2)+') input:first-child')
 						).map(Score=>Score.value.trim())
 
 					if(
@@ -1262,12 +1269,22 @@ let RankingFrame=0,ScoreScale=1
 	}
 	,SingleNumInput=ev=>{
 		const IN = ev.target.value, Min = Numb(ev.target.getAttribute('min')), Max = Numb(ev.target.getAttribute('max'))
-
 		if (IN != ''){
 			if (IN > Max)ev.target.value = Max
 			else if (IN == '-' || (IN < Min))ev.target.value = Min
 		}
 		ClassInput(ev);Weighting();ev.target.select()
+	}
+	,DimensionNumChange=ev=>{
+		const Input=ev.target,Min=Number(Input.min),Max=Number(Input.max)
+			,Previous=Number(Input.dataset.previous)
+			,Value=Input.value==''||!Number.isFinite(Number(Input.value))
+				?Previous
+				:Math.min(Math.max(Math.round(Number(Input.value)),Min),Max)
+			,Slider=Input.id=='CriteriaNum'?CriteriaSlider:AlternativesSlider
+		Input.value=Input.dataset.previous=Value
+		Slider.value=Value
+		Slider.dispatchEvent(new Ev('input'))
 	}
 // Cloner functions():
 	// Constant Default textContent Spans (0 Text Inputs):
@@ -1382,7 +1399,7 @@ let RankingFrame=0,ScoreScale=1
 		}
 		,CRollCall=ev=>{
 			// console.time('CRollCall')
-			const Alternatives=ScoresTable.tBodies[0].rows.length
+			const Alternatives=StatsTable.tBodies[0].rows.length
 			,IN = ev.target.value,WeightingMethod=WeightingMethodSelector.value
 			,Weights_tFootRows=WeightsTable.tFoot.rows
 
@@ -1390,7 +1407,7 @@ let RankingFrame=0,ScoreScale=1
 			let CriteriaIndex=WeightsTable.tHead.rows[0].cells.length-1
 
 			if(CriteriaIndex>IN){//Remove Rows & Cells
-				for(const Tables = ['Weights-Table','ScoresTable','NormalisedScoresTable'];CriteriaIndex>IN;){
+				for(const Tables = ['Weights-Table','StatsTable','NormalisedTable'];CriteriaIndex>IN;){
 					/* Remove localStorage of last Criterion's name */
 					lS.removeItem(WeightsTable.rows[0].lastChild.lastChild.classList[0])
 
@@ -1442,19 +1459,19 @@ let RankingFrame=0,ScoreScale=1
 					}
 					if(WeightingMethod=='AHP')InsertAPHtBodyRow(CriteriaIndex)
 					/*--------------Alternatives--------------*/
-					ScoresTable.rows[0].insertCell().append(TextAreaCloner(CriteriaIndex,'C_'))
-					NormalisedScoresTable.rows[0].insertCell().append(TextAreaCloner(CriteriaIndex,'C_',true))
+					StatsTable.rows[0].insertCell().append(TextAreaCloner(CriteriaIndex,'C_'))
+					NormalisedTable.rows[0].insertCell().append(TextAreaCloner(CriteriaIndex,'C_',true))
 					for(let Row=0;Row<Alternatives;){
 						if(Uncertainties){
-							NormalisedScoresTable.tBodies[0].rows[Row].insertCell().append(S_textContent(),' ± ',U_textContent())
-							ScoresTable.tBodies[0].rows[Row].insertCell().append(
+							NormalisedTable.tBodies[0].rows[Row].insertCell().append(S_textContent(),' ± ',U_textContent())
+							StatsTable.tBodies[0].rows[Row].insertCell().append(
 								ScoreCloner('S',++Row,CriteriaIndex),' ± ',ScoreCloner('U',Row,CriteriaIndex))
 						}else{
-							NormalisedScoresTable.tBodies[0].rows[Row].insertCell().append('')
-							ScoresTable.tBodies[0].rows[Row].insertCell().append(ScoreCloner('S',++Row,CriteriaIndex))
+							NormalisedTable.tBodies[0].rows[Row].insertCell().append(S_textContent())
+							StatsTable.tBodies[0].rows[Row].insertCell().append(ScoreCloner('S',++Row,CriteriaIndex))
 						}
 					}
-					for(let Rows=2;--Rows>=0;)ScoresTable.tFoot.rows[Rows].insertCell().append(ScoreCloner('F',Rows,CriteriaIndex))
+					for(let Rows=2;--Rows>=0;)StatsTable.tFoot.rows[Rows].insertCell().append(ScoreCloner('F',Rows,CriteriaIndex))
 				}
 				switch(WeightingMethod){
 					case '-All Equal-':
@@ -1470,11 +1487,10 @@ let RankingFrame=0,ScoreScale=1
 						Arr.from(Weights_tFootRows[0].querySelectorAll(Not1stCell)).forEach((Cell,Index)=>{
 							Cell.textContent='';Cell.append(ManualWeightCloner('N_'+(Index+1)))
 						})
-						Arr.from(Weights_tFootRows[1].querySelectorAll(Not1stCell)).forEach(Cell=>Cell.textContent=FillPleaseString)
 				}
 			}
 			UpdateComparisonIndex()
-			;['STD_EV','Entropy'].includes(WeightingMethod)&&Weighting()
+			;['-Manual-','STD_EV','Entropy'].includes(WeightingMethod)&&Weighting()
 			// console.timeEnd('CRollCall')
 		}
 		,ARollCall=ev=>{
@@ -1482,15 +1498,15 @@ let RankingFrame=0,ScoreScale=1
 
 			const IN = ev.target.value,CriteriaIndex=WeightsTable.tHead.rows[0].cells.length-1,WeightingMethod=WeightingMethodSelector.value
 			gEBID('AlternativesNum').value = AlternativesSlider.value = IN; lS.setItem('AlternativesNum', IN)
-			let AlternativesIndex = ScoresTable.tBodies[0].rows.length
+			let AlternativesIndex = StatsTable.tBodies[0].rows.length
 
 			if(AlternativesIndex>IN){//Remove Rows & Cells
 				while(AlternativesIndex-->IN){
-					Arr.from(ScoresTable.querySelectorAll('tbody > tr:last-child > td:not(:first-child) > input')).forEach(Input=>lS.removeItem(Input.id))
-					lS.removeItem(ScoresTable.tBodies[0].lastElementChild.cells[0].lastChild.classList[0])
-					ScoresTable.tBodies[0].deleteRow(-1)
+					Arr.from(StatsTable.querySelectorAll('tbody > tr:last-child > td:not(:first-child) > input')).forEach(Input=>lS.removeItem(Input.id))
+					lS.removeItem(StatsTable.tBodies[0].lastElementChild.cells[0].lastChild.classList[0])
+					StatsTable.tBodies[0].deleteRow(-1)
 					RanksTable.tBodies[0].deleteRow(-1)
-					NormalisedScoresTable.tBodies[0].deleteRow(-1)
+					NormalisedTable.tBodies[0].deleteRow(-1)
 					ComparisonIndexTable.tBodies[0].deleteRow(-1)
 					lS.removeItem(`ComparisonScore_A${AlternativesIndex+1}`)
 				}
@@ -1498,15 +1514,15 @@ let RankingFrame=0,ScoreScale=1
 			}else{//Insert Rows & Cells
 				/*--------------Delete--------------*/
 				const Uncertainties=UncertaintiesBox.checked
-				Delete1stAndLastChildren(dqSA('#RanksTable tbody td:not(:first-child),#NormalisedScoresTable tbody td:not(:first-child)'))
+				Delete1stAndLastChildren(dqSA('#RanksTable tbody td:not(:first-child),#NormalisedTable tbody td:not(:first-child)'))
 				while(AlternativesIndex++<IN){
 					/*--------------Alternatives--------------*/
-					const ScoresTableRow = ScoresTable.tBodies[0].insertRow()
+					const StatsTableRow = StatsTable.tBodies[0].insertRow()
 					,RanksTableRow=RanksTable.tBodies[0].insertRow()
-					,NormalisedScoresTableRow=NormalisedScoresTable.tBodies[0].insertRow()
+					,NormalisedTableRow=NormalisedTable.tBodies[0].insertRow()
 					,ComparisonIndexTableRow=ComparisonIndexTable.tBodies[0].insertRow()
 					{
-						const Tables=[ScoresTableRow,RanksTableRow,NormalisedScoresTableRow]
+						const Tables=[StatsTableRow,RanksTableRow,NormalisedTableRow]
 						for (let T=Tables.length;T-->0;)Tables[T].insertCell().append(TextAreaCloner(AlternativesIndex,'A_'))
 					}
 					ComparisonIndexTableRow.insertCell().append(ComparisonScoreCloner(AlternativesIndex))
@@ -1517,10 +1533,10 @@ let RankingFrame=0,ScoreScale=1
 					else{for(let C=3;C-->0;)RanksTableRow.insertCell().append(S_textContent())}
 					RanksTableRow.insertCell().append(R_textContent())
 					/*--------------Criteria--------------*/
-					for(let Col=0;Col++<CriteriaIndex;Uncertainties&&NormalisedScoresTableRow.lastChild.append(' ± ',U_textContent())){
-						ScoresTableRow.insertCell().append(ScoreCloner('S',AlternativesIndex,Col))
-						Uncertainties&&ScoresTableRow.lastChild.append(' ± ',ScoreCloner('U',AlternativesIndex,Col))
-						NormalisedScoresTableRow.insertCell().append(S_textContent())
+					for(let Col=0;Col++<CriteriaIndex;Uncertainties&&NormalisedTableRow.lastChild.append(' ± ',U_textContent())){
+						StatsTableRow.insertCell().append(ScoreCloner('S',AlternativesIndex,Col))
+						Uncertainties&&StatsTableRow.lastChild.append(' ± ',ScoreCloner('U',AlternativesIndex,Col))
+						NormalisedTableRow.insertCell().append(S_textContent())
 					}
 				}
 			}
@@ -1605,11 +1621,11 @@ let RankingFrame=0,ScoreScale=1
 				/*It's Important To Keep ['AlternativesNum','CriteriaNum'] In That Order To Insert All The Necessary Cells*/
 				{const Nums=[gEBID('AlternativesNum'),gEBID('CriteriaNum')]
 				for(let N=Nums.length;--N>=0;){
-					Nums[N].addEventListener('keydown',SingleNumKeyDown)
 					//Nums[N].addEventListener('wheel',WheelStep,{passive:false}) // be able to change the number in these input fields by mouse-scrolling on them.
-					Nums[N].addEventListener('input',SingleNumInput,{passive:1})
+					Nums[N].addEventListener('change',DimensionNumChange)
 					const LS=lS.getItem(Nums[N].id);LS==null||(Nums[N].value=LS)
-					Nums[N].dispatchEvent(new Ev('input'))
+					Nums[N].dataset.previous=Nums[N].value
+					Nums[N].dispatchEvent(new Ev('change'))
 				}}
 				HideFlowCols()
 			// Text Inputs:
@@ -2055,12 +2071,12 @@ let RankingFrame=0,ScoreScale=1
 				Rows.push(WeightsRow)
 
 				for(let Alternative=0;++Alternative<=Alternatives;){
-					const Row=[ScoresTable.rows[Alternative].cells[0].firstChild.value]
+					const Row=[StatsTable.rows[Alternative].cells[0].firstChild.value]
 
 					for(let Criterion=0;++Criterion<=Criteria;)
 						Row.push(
-							ScoresTable.rows[Alternative].cells[Criterion].firstChild.value
-							,ScoresTable.rows[Alternative].cells[Criterion].lastChild.value
+							StatsTable.rows[Alternative].cells[Criterion].firstChild.value
+							,StatsTable.rows[Alternative].cells[Criterion].lastChild.value
 						)
 
 					Row.push('')
@@ -2079,7 +2095,7 @@ let RankingFrame=0,ScoreScale=1
 					const Row=[Boundary?'Worst Possible Score':'Best Possible Score']
 
 					for(let Criterion=0;++Criterion<=Criteria;)
-						Row.push(ScoresTable.tFoot.rows[Boundary].cells[Criterion].firstChild.value,'')
+						Row.push(StatsTable.tFoot.rows[Boundary].cells[Criterion].firstChild.value,'')
 
 					Rows.push(Row)
 				}
@@ -2104,10 +2120,10 @@ let RankingFrame=0,ScoreScale=1
 				Rows.push(WeightsRow)
 
 				for(let Alternative=0;++Alternative<=Alternatives;){
-					const Row=[ScoresTable.rows[Alternative].cells[0].firstChild.value]
+					const Row=[StatsTable.rows[Alternative].cells[0].firstChild.value]
 
 					for(let Criterion=0;++Criterion<=Criteria;)
-						Row.push(ScoresTable.rows[Alternative].cells[Criterion].firstChild.value)
+						Row.push(StatsTable.rows[Alternative].cells[Criterion].firstChild.value)
 
 					Row.push('')
 
@@ -2121,7 +2137,7 @@ let RankingFrame=0,ScoreScale=1
 					const Row=[Boundary?'Worst Possible Score':'Best Possible Score']
 
 					for(let Criterion=0;++Criterion<=Criteria;)
-						Row.push(ScoresTable.tFoot.rows[Boundary].cells[Criterion].firstChild.value)
+						Row.push(StatsTable.tFoot.rows[Boundary].cells[Criterion].firstChild.value)
 
 					Rows.push(Row)
 				}
@@ -2364,11 +2380,16 @@ let RankingFrame=0,ScoreScale=1
 	// 🖨️ PrintPage Button.addEventListener:
 		// gEBID('🖨️').addEventListener('click',()=>window.print())
 
+		CorrelationFullScreenButton.addEventListener('click',FullScreen)
+		gEBID('ComparisonGraphFullScreenButton').addEventListener('click',FullScreen)
+		BarChartFullScreenButton.addEventListener('click',FullScreen)
+		CriteriaSlider.nextElementSibling.addEventListener('click',()=>{const S=gEBID('CriteriaNum');--S.value;S.dispatchEvent(new Ev('change'))})
+		CriteriaSlider.nextElementSibling.nextElementSibling.addEventListener('click',()=>{const S=gEBID('CriteriaNum');++S.value;S.dispatchEvent(new Ev('change'))})
+		AlternativesSlider.nextElementSibling.addEventListener('click',()=>{const S=gEBID('AlternativesNum');--S.value;S.dispatchEvent(new Ev('change'))})
+		AlternativesSlider.nextElementSibling.nextElementSibling.addEventListener('click',()=>{const S=gEBID('AlternativesNum');++S.value;S.dispatchEvent(new Ev('change'))})
 	// Sliders.addEventListeners:
-		for (let L=2;--L>=0;){
-			gEBID(['CriteriaNum','CriteriaSlider'][L]).addEventListener('input', CRollCall,{passive:1})
-			gEBID(['AlternativesNum','AlternativesSlider'][L]).addEventListener('input', ARollCall,{passive:1})
-		}
+		CriteriaSlider.addEventListener('input',CRollCall,{passive:1})
+		AlternativesSlider.addEventListener('input',ARollCall,{passive:1})
 	// DeleteCriteriaButton.addEventListeners:
 		{const Element = gEBID('DeleteCriteriaButton'),Targets='[class^=C_]'
 			Element.addEventListener('click', ()=>{
@@ -2420,14 +2441,14 @@ let RankingFrame=0,ScoreScale=1
 			Element.addEventListener('mouseleave',()=>gEBID('AutoGenExplanation').style.display='none',{passive:1})
 			Element.addEventListener('click',()=>{
 				if(!UncertaintiesBox.checked)return
-				const Alternatives=ScoresTable.tBodies[0].rows.length,Criteria=WeightsTable.tHead.rows[0].cells.length-1
+				const Alternatives=StatsTable.tBodies[0].rows.length,Criteria=WeightsTable.tHead.rows[0].cells.length-1
 				for(let Criterion=0;++Criterion<=Criteria;){
-					const tFootRows=ScoresTable.tFoot.rows,BestInput=tFootRows[0].cells[Criterion].lastChild,WorstInput=tFootRows[1].cells[Criterion].lastChild
+					const tFootRows=StatsTable.tFoot.rows,BestInput=tFootRows[0].cells[Criterion].lastChild,WorstInput=tFootRows[1].cells[Criterion].lastChild
 					,Best=Number(BestInput.value),Worst=Number(WorstInput.value)
 					if(BestInput.value==''||WorstInput.value=='')continue
 					// if((String(Best).length>0)&&(String(Worst).length>0))
 						for(let Alternative=0;++Alternative<=Alternatives;){
-							const Cell=ScoresTable.rows[Alternative].cells[Criterion],Uncertainty=Cell.lastChild
+							const Cell=StatsTable.rows[Alternative].cells[Criterion],Uncertainty=Cell.lastChild
 							if(Uncertainty.value==''){
 								const StringScore=Cell.firstChild.value,NumberScore=Number(StringScore)
 
@@ -2449,12 +2470,12 @@ let RankingFrame=0,ScoreScale=1
 				Element.addEventListener('mouseenter',()=>{
 					gEBID('AutoGenExplanation').style.display='block'
 					gEBID('AutoGenTitle').textContent=Element.textContent
-					gEBID('AutoGenDescriptor').textContent='When a criterion has all scores and uncertainties filled but its best and worst scores are empty, clicking this button fills the maximum score as the best score the minimum score as the worst for the criteria.'
+					gEBID('AutoGenDescriptor').textContent='When a criterion has all scores and uncertainties filled but its best and worst scores are empty, clicking this button fills the maximum score as the Best Threshold the minimum score as the Worst Threshold for the criteria.'
 					gEBID('AutoGenRecommendation').textContent="This is recommended for criteria whose boundaries aren't as obvious as '0' and '100'. Make sure that higher score is better as well."
 
 					const Criteria=WeightsTable.tHead.rows[0].cells.length-1
 					for(let criterion=0;++criterion<=Criteria;){
-						const Scores=Arr.from(dqSA('#ScoresTable>tbody>tr>td:nth-child('+(criterion+1)+')>input:first-child')).map(Score=>Score=Score.value)
+						const Scores=Arr.from(dqSA('#StatsTable>tbody>tr>td:nth-child('+(criterion+1)+')>input:first-child')).map(Score=>Score=Score.value)
 						,Best=gEBID('F_A0C'+criterion),Worst=gEBID('F_A1C'+criterion)
 						if(Scores.every(Score=>Score.length>0)){
 							const NumericScores=Scores.map(Number),Min=Math.min(...NumericScores),Max=Math.max(...NumericScores)
@@ -2467,7 +2488,7 @@ let RankingFrame=0,ScoreScale=1
 				Element.addEventListener('click',()=>{
 					const Criteria=WeightsTable.tHead.rows[0].cells.length-1
 					for(let Criterion=0;++Criterion<=Criteria;){
-						const Scores=Arr.from(dqSA('#ScoresTable>tbody>tr>td:nth-child('+(Criterion+1)+')>input:first-child')).map(Score=>Score=Score.value)
+						const Scores=Arr.from(dqSA('#StatsTable>tbody>tr>td:nth-child('+(Criterion+1)+')>input:first-child')).map(Score=>Score=Score.value)
 						,Best=gEBID('F_A0C'+Criterion),Worst=gEBID('F_A1C'+Criterion)
 						if(Scores.every(Score=>Score.length>0)){
 							const NumericScores=Scores.map(Number),Min=Math.min(...NumericScores),Max=Math.max(...NumericScores)
@@ -2578,8 +2599,8 @@ let RankingFrame=0,ScoreScale=1
 		},{passive:1})
 
 	// UncertaintiesBox.addEventListeners:
-		{const Elements=[gEBID('UncertaintiesLabel'),UncertaintiesBox],Targets=['[id^=S_]','#ScoresTable tbody td:not(:first-child)','[id^=U_]'
-		,'#NormalisedScoresTable tbody td:not(:first-child)']
+		{const Elements=[gEBID('UncertaintiesLabel'),UncertaintiesBox],Targets=['[id^=S_]','#StatsTable tbody td:not(:first-child)','[id^=U_]'
+		,'#NormalisedTable tbody td:not(:first-child)']
 			Elements[0].addEventListener('click',ev=>{
 				ev.preventDefault()
 				Elements[1].click()
@@ -2587,13 +2608,13 @@ let RankingFrame=0,ScoreScale=1
 				Elements[1].blur()
 			})
 			Elements[1].addEventListener('click', ()=>{
-				const Alternatives=ScoresTable.tBodies[0].rows.length,Criteria=WeightsTable.tHead.rows[0].cells.length-1
-				,NormalisedScoresTableRows=NormalisedScoresTable.rows,RanksTableRows=RanksTable.rows
+				const Alternatives=StatsTable.tBodies[0].rows.length,Criteria=WeightsTable.tHead.rows[0].cells.length-1
+				,NormalisedTableRows=NormalisedTable.rows,RanksTableRows=RanksTable.rows
 				if(Elements[1].checked){
 					dqSA(Targets[1]).forEach(Cell=>{
 						const CellIndex=Cell.cellIndex,RowIndex=Cell.parentNode.rowIndex
 						Cell.append(' ± ',ScoreCloner('U',RowIndex,CellIndex))
-						NormalisedScoresTable.rows[RowIndex].cells[CellIndex].append(' ± ',U_textContent())
+						NormalisedTable.rows[RowIndex].cells[CellIndex].append(' ± ',U_textContent())
 					})
 					for(let Alternative=0;++Alternative<=Alternatives;){
 						RanksTableRows[Alternative].cells[1].append(' ± ',U_textContent())
@@ -2609,7 +2630,7 @@ let RankingFrame=0,ScoreScale=1
 					// dqSA(Targets[3]).forEach(Cell=>{Cell.lastChild.remove();Cell.lastChild.remove()})
 					for(let Alternative=0;++Alternative<=Alternatives;){
 						for(let C=0;++C<=Criteria;){
-							const Cell=NormalisedScoresTableRows[Alternative].cells[C]
+							const Cell=NormalisedTableRows[Alternative].cells[C]
 
 							while(Cell.childNodes.length>1)Cell.lastChild.remove()
 						}
@@ -2729,9 +2750,9 @@ let RankingFrame=0,ScoreScale=1
 							YGuide.setAttribute('x2',X)
 							YGuide.setAttribute('y2',Y)
 							XValue.setAttribute('x',X)
-							XValue.textContent=\`${Circle.dataset.xValue} (${Number(Circle.dataset.current).toFixed(2)})\`
+							XValue.textContent=\`${Circle.dataset.xValue} (${Circle.dataset.rawX})\`
 							YValue.setAttribute('y',Number(Y)-5)
-							YValue.textContent=\`${Circle.dataset.yValue} (${Circle.dataset.comparison})\`
+							YValue.textContent=\`${Circle.dataset.yValue} (${Circle.dataset.rawY})\`
 							XGuide.style.visibility=YGuide.style.visibility='visible'
 							XValue.style.visibility=YValue.style.visibility='visible'
 						}
@@ -3085,7 +3106,7 @@ let RankingFrame=0,ScoreScale=1
 					let LS=''
 					switch(Demos.value){
 						case '2026 Water Supply Vulnerabilities Index (WSVI)':LS={"ComparisonScore_A12":"9.1","ModerateHighBoundary":"0.6","S_A6C4":"27","S_A10C2":"4","S_A1C7":"4","U_A8C5":"0.05","S_A12C3":"4","S_A11C7":"10","A_20":"Shanghai, China","U_A15C3":"0","S_A16C5":"0.24","A_18":"Riyadh, Saudi Arabia","ComparisonScore_A21":"7.3","U_A14C2":"0","ScoresNormalisationBox":"0","U_A13C7":"0.1","U_A18C2":"0","U_A23C5":"0.07","S_A3C3":"4","U_A6C4":"1","U_A19C1":"143","U_A19C3":"0","S_A4C7":"26","S_A6C5":"0.53","S_A22C2":"4","U_A12C5":"0.02","N_6":"3","ComparisonScore_A8":"6.5","S_A16C3":"5","F_A1C4":"6","U_A11C3":"0","U_A4C7":"1","U_A15C4":"1","A_14":"Manchester, England","U_A15C6":"0","U_A23C1":"326","S_A22C5":"0.53","S_A8C2":"5","F_A0C1":"720","UncertaintiesBox":"1","S_A5C6":"100","S_A6C2":"5","U_A13C3":"0","S_A11C2":"4","U_A24C3":"0","S_A12C2":"4","U_A13C4":"1","S_A2C6":"27","ComparisonScore_A4":"9.5","F_A0C4":"57","U_A13C1":"49","F_A1C1":"53","U_A5C5":"0.05","S_A1C5":"0.32","U_A8C2":"0","S_A22C1":"720","N_4":"1","ComparisonScore_A20":"6.5","U_A12C7":"0.1","S_A1C6":"100","S_A4C6":"100","U_A1C4":"1","S_A5C3":"3","S_A18C5":"0.32","S_A24C1":"597","F_A0C7":"4","S_A9C4":"36","S_A1C4":"37","U_A13C2":"0","S_A5C5":"0.57","S_A21C6":"100","S_A23C4":"36","S_A3C2":"4","S_A6C6":"41","S_A10C3":"3","S_A2C5":"0.27","A_3":"Berlin, Germany","U_A9C4":"1","S_A3C4":"21","U_A22C2":"0","S_A23C6":"82","U_A8C4":"1","ComparisonScore_A14":"9.3","S_A12C6":"85","S_A19C3":"5","U_A14C4":"1","U_A20C5":"0.05","U_A9C2":"0","S_A13C2":"4","F_A1C7":"40","U_A19C6":"12","S_A23C5":"0.50","U_A1C3":"0","S_A14C5":"0.52","U_A13C6":"4","A_17":"Paris, France","S_A23C1":"371","S_A6C7":"8.8","S_A9C1":"58","S_A21C1":"406","S_A20C7":"17.6","F_A1C3":"5","S_A17C7":"6","S_A21C7":"5","S_A6C3":"2","S_A17C1":"294","S_A8C4":"10","S_A21C5":"0.51","S_A15C1":"372","S_A9C3":"3","S_A7C4":"11","U_A12C2":"0","S_A8C7":"5.3","A_1":"Amsterdam, Holland","ComparisonScore_A3":"10.6","ComparisonScore_A10":"6.3","ComparisonIndexTitle":"2016 Arcadis Resiliency","S_A21C3":"1","A_8":"Dubai, UAE","U_A18C1":"43","ComparisonScore_A1":"12.6","U_A9C3":"0","CriteriaNum":"7","S_A2C4":"13","U_A22C7":"0.01","S_A4C2":"2","A_6":"Dallas, Texas","U_A11C6":"0","A_2":"Bahrain","ComparisonScore_A9":"5.3","U_A10C1":"273","S_A12C1":"402","A_24":"Washington DC","U_A4C4":"1","S_A22C3":"2","U_A7C2":"0","S_A4C1":"199","S_A23C7":"10","A_4":"Brussels, Belgium","S_A15C5":"0.68","S_A13C6":"22","S_A10C4":"34","U_A7C7":"1","S_A14C6":"82","U_A8C1":"15","S_A2C7":"24","U_A18C3":"0","U_A11C5":"0.00","U_A16C3":"0","A_19":"Rome, Italy","A_5":"Copenhagen, Denmark","S_A19C7":"27.8","U_A23C2":"0","U_A20C6":"0","S_A20C6":"0","S_A15C3":"4","U_A17C2":"0","S_A14C3":"2","ShowWorkingBox":"1","U_A12C1":"263","U_A16C5":"0.00","S_A7C3":"5","U_A1C7":"1","S_A9C6":"82","U_A1C2":"0","Ranking Method Selector":"WSM","A_16":"Mexico City, Mexico","F_A0C5":"0.68","U_A5C6":"0","U_A15C2":"0","U_A5C7":"0.01","AlternativesNum":"24","U_A13C5":"0.05","C_3":"Water Stress\n(1-5)","U_A2C7":"1","U_A10C3":"0","S_A12C5":"0.34","S_A4C5":"0.26","U_A19C7":"0.1","U_A3C7":"1","U_A24C2":"0","S_A4C4":"13","S_A14C4":"32","S_A8C5":"0.46","S_A17C5":"0.52","U_A4C3":"0","S_A11C5":"0.33","ComparisonScore_A24":"7.8","U_A21C6":"0","F_A1C2":"5","S_A17C3":"3","U_A22C4":"1","U_A2C6":"0","U_A2C2":"0","A_9":"Hong Kong","U_A10C4":"1","A_22":"Taipei, Taiwan","S_A6C1":"505","U_A4C1":"181","ComparisonScore_A6":"6.1","S_A9C7":"32.5","ComparisonScore_A16":"7.6","U_A10C5":"0.05","ComparisonScore_A15":"7.9","U_A10C6":"5","S_A9C5":"0.43","S_A19C4":"15","S_A11C6":"0","S_A19C2":"3","S_A16C7":"40","S_A13C1":"217","S_A16C2":"4","U_A20C7":"0.1","S_A18C6":"0","U_A6C6":"0","U_A8C6":"0","S_A3C5":"0.55","U_A17C5":"0.05","S_A13C3":"5","U_A18C5":"0.01","U_A24C5":"0.01","S_A7C2":"4","S_A24C4":"34","U_A1C6":"0","S_A10C6":"33","C_1":"Affordability (10³ m³/Capita·Year)","U_A3C1":"129","S_A23C3":"1","U_A17C4":"1","U_A8C3":"0","U_A24C7":"1","S_A7C6":"53","U_A7C5":"0.00","LowModerateBoundary":"0.3","U_A21C7":"1","S_A2C2":"3","U_A23C4":"1","S_A22C4":"57","U_A12C3":"0","F_A1C5":"0.24","N_5":"2","S_A3C6":"100","S_A23C2":"2","U_A11C2":"0","A_23":"Toronto, Canada  ","U_A23C6":"0","U_A6C5":"0.01","S_A14C2":"2","U_A18C6":"0","U_A3C3":"0","S_A11C1":"88","U_A21C1":"53","U_A17C1":"227","U_A22C1":"632","Title":"2026 Water Supply Vulnerabilities Index (WSVI)","GraphPercentagesBox":"1","U_A5C4":"1","U_A3C2":"0","S_A19C6":"70","U_A24C4":"1","U_A19C5":"0.05","S_A14C7":"24.4","S_A7C1":"197","U_A6C3":"0","U_A7C4":"1","U_A5C3":"0","U_A9C7":"0.1","S_A20C5":"0.36","U_A18C4":"1","S_A1C2":"4","U_A5C2":"0","U_A3C4":"1","A_21":"Singapore","S_A18C4":"6","ComparisonScore_A19":"6.4","S_A8C3":"5","U_A5C1":"185","S_A2C1":"125","U_A16C7":"1","S_A10C7":"16.87","S_A3C7":"5","S_A5C1":"189","S_A18C7":"30","U_A17C6":"0","U_A24C1":"524","U_A18C7":"1","U_A19C4":"1","S_A3C1":"131","S_A20C3":"5","C_2":"Flood Risk\n(1-5)","ComparisonScore_A7":"6.4","S_A15C2":"4","S_A16C1":"53","U_A20C2":"0","A_12":"London, England","S_A11C3":"5","S_A5C2":"1","S_A24C2":"2","U_A2C4":"1","S_A17C2":"4","U_A4C2":"0","U_A20C4":"1","S_A8C1":"148","U_A4C5":"0.01","U_A4C6":"0","ComparisonScore_A18":"4.6","N_3":"3","U_A9C5":"0.02","U_A23C7":"1","C_5":"Source Water Quality (0-1)","U_A14C3":"0","A_10":"Houston, Texas","U_A16C2":"0","S_A7C5":"0.25","S_A15C7":"10","S_A15C6":"82","N_2":"3","A_7":"Doha, Qatar","S_A17C6":"12","ComparisonScore_A13":"3.4","U_A6C7":"0.1","U_A7C3":"0","S_A15C4":"13","U_A23C3":"0","S_A11C4":"12","U_A15C7":"1","U_A14C1":"310","U_A14C6":"0","S_A8C6":"0","N_7":"1","C_7":"Water Loss (%)","S_A10C5":"0.61","U_A21C2":"0","S_A10C1":"408","S_A7C7":"26","S_A24C3":"2","BarChartSortBox":"1","U_A20C3":"0","Description":"PhD Thesis: https://doi.org/10.48730/hkkd-bb17\nDataset: https://doi.org/10.5281/zenodo.24536602\n2016 Arcadis Comparison Index: https://www.oieau.fr/eaudoc/system/files/33715.pdf","U_A15C1":"326","U_A16C6":"0","U_A10C7":"0.01","Weighting Method Selector":"-Manual-","U_A22C3":"0","U_A2C3":"0","S_A20C1":"221","F_A0C2":"1","S_A5C4":"42","S_A4C3":"5","U_A16C1":"34","U_A19C2":"0","U_A6C2":"0","S_A12C7":"26.7","S_A24C6":"29","C_6":"Tap Water Quality (%)","S_A1C1":"633","U_A10C2":"0","A_15":"Melbourne, Australia","U_A7C6":"12","U_A9C6":"0","S_A18C2":"2","S_A20C4":"46","U_A17C3":"0","ComparisonScore_A23":"9.4","S_A12C4":"31","U_A11C4":"1","U_A12C6":"0","S_A17C4":"30","S_A21C2":"4","F_A1C6":"0","U_A8C7":"0.1","F_A0C3":"1","S_A16C4":"8","U_A24C6":"0","S_A18C3":"5","S_A21C4":"29","C_4":"Soil Moisture Content (%)","S_A22C6":"92","U_A3C6":"0","U_A15C5":"0.05","U_A9C1":"1","U_A1C5":"0.07","N_1":"1","U_A22C6":"5","A_11":"Kuwait City, Kuwait","U_A7C1":"40","ComparisonScore_A17":"8.2","U_A11C1":"16","S_A24C5":"0.60","U_A17C7":"1","U_A22C5":"0.05","S_A1C3":"1","U_A3C5":"0.00","F_A0C6":"100","U_A20C1":"194","U_A21C4":"1","S_A2C3":"5","S_A24C7":"25","S_A19C5":"0.50","U_A12C4":"1","U_A21C3":"0","A_13":"Los Angeles, California","U_A16C4":"1","U_A21C5":"0.05","S_A18C1":"142","S_A5C7":"7.22","U_A11C7":"1","S_A19C1":"146","S_A16C6":"0","ComparisonScore_A5":"11.4","S_A13C5":"0.55","ComparisonIndexBox":"1","U_A14C7":"0.1","U_A14C5":"0.07","S_A14C1":"353","S_A13C7":"9.9","S_A22C7":"17.73","U_A1C1":"555","U_A2C1":"49","S_A20C2":"5","U_A6C1":"443","S_A13C4":"15","U_A2C5":"0.01","S_A9C2":"5"}
-						break;case '2026 WSVI - Source Water Quality sub-index':LS={"S_A6C4":"7.5","S_A10C2":"3","U_A8C5":"1","S_A12C3":"4","A_20":"Shanghai, China","U_A15C3":"0","S_A16C5":"1.6","A_18":"Riyadh, Saudi Arabia","U_A14C2":"0","U_A18C2":"0","U_A23C5":"1","S_A3C3":"3","U_A6C4":"0.1","U_A19C1":"0","U_A19C3":"0","S_A6C5":"0.7","S_A22C2":"4","U_A12C5":"0","N_6":"2","S_A16C3":"3","F_A1C4":"5","U_A11C3":"0","U_A15C4":"1","A_14":"Manchester, England","U_A23C1":"0","U_A15C6":"0.01","S_A22C5":"1.1","S_A8C2":"3","F_A0C1":"0","S_A5C6":"0.24","S_A6C2":"4","U_A13C3":"0","S_A11C2":"4","U_A24C3":"0","S_A12C2":"4","U_A13C4":"1","S_A2C6":"0.35","F_A0C4":"10.5","U_A13C1":"0","F_A1C1":"4","U_A5C5":"0.1","S_A1C5":"3","U_A8C2":"0","S_A22C1":"1","N_4":"3","S_A1C6":"0.38","S_A4C6":"0.55","U_A1C4":"1","S_A5C3":"3","S_A18C5":"0.8","S_A24C1":"0","S_A9C4":"5","S_A1C4":"7","U_A13C2":"0","S_A5C5":"1.3","S_A21C6":"0.2","S_A23C4":"9","S_A3C2":"4","S_A6C6":"0.18","S_A10C3":"2","A_3":"Berlin, Germany","S_A2C5":"0.75","U_A9C4":"0","S_A3C4":"10.5","S_A23C6":"0.19","U_A22C2":"0","U_A8C4":"0","S_A12C6":"0.6","S_A19C3":"3","U_A14C4":"1","U_A20C5":"0.1","U_A9C2":"0","S_A13C2":"3","U_A19C6":"0.01","S_A23C5":"1","U_A1C3":"0","S_A14C5":"3","U_A13C6":"0.1","A_17":"Paris, France","S_A23C1":"4","S_A9C1":"2","F_A1C3":"4","S_A21C1":"2","S_A6C3":"3","S_A17C1":"3","S_A8C4":"5","S_A21C5":"0.6","S_A15C1":"1","S_A9C3":"2","S_A7C4":"5","U_A12C2":"0","A_1":"Amsterdam, Holland","S_A21C3":"2","A_8":"Dubai, UAE","U_A18C1":"0","U_A9C3":"0","CriteriaNum":"6","S_A2C4":"5.2","A_6":"Dallas, Texas","S_A4C2":"4","U_A11C6":"0.01","A_2":"Bahrain","U_A10C1":"0","S_A12C1":"3","A_24":"Washington DC","U_A4C4":"0.1","S_A22C3":"1","U_A7C2":"0","S_A4C1":"4","A_4":"Brussels, Belgium","S_A15C5":"0.75","S_A13C6":"0.2","S_A10C4":"7","S_A14C6":"0.37","U_A8C1":"0","U_A18C3":"0","A_19":"Rome, Italy","U_A16C3":"0","U_A11C5":"0.01","A_5":"Copenhagen, Denmark","U_A23C2":"0","U_A20C6":"0.1","S_A20C6":"0.3","S_A15C3":"3","U_A17C2":"0","S_A14C3":"3","ShowWorkingBox":"1","U_A12C1":"0","U_A16C5":"0.1","S_A7C3":"4","S_A9C6":"0.3","U_A1C2":"0","Ranking Method Selector":"WSM","A_16":"Mexico City, Mexico","F_A0C5":"0","U_A15C2":"0","U_A5C6":"0.01","AlternativesNum":"24","U_A13C5":"0.01","C_3":"Electrical Conductivity","U_A10C3":"0","S_A12C5":"4","S_A4C5":"2.8","U_A24C2":"0","S_A4C4":"7.5","S_A14C4":"10","S_A8C5":"1","S_A17C5":"1.2","F_A1C2":"4","S_A11C5":"0.75","U_A4C3":"0","U_A21C6":"0.1","S_A17C3":"3","U_A22C4":"1","A_9":"Hong Kong","U_A2C2":"0","U_A2C6":"0.01","U_A10C4":"1","A_22":"Taipei, Taiwan","S_A6C1":"2","U_A4C1":"0","U_A10C5":"0.1","U_A10C6":"0.01","S_A9C5":"0.8","S_A19C4":"9","S_A11C6":"0.34","S_A19C2":"4","S_A13C1":"1","S_A16C2":"4","S_A18C6":"0.41","U_A18C5":"0.1","U_A6C6":"0.01","S_A3C5":"1.4","U_A17C5":"0.1","U_A8C6":"0.01","S_A13C3":"4","U_A24C5":"0.1","S_A7C2":"4","S_A24C4":"9.5","U_A1C6":"0.01","S_A10C6":"0.15","C_1":"BOD","U_A3C1":"0","S_A23C3":"3","U_A17C4":"1","U_A8C3":"0","S_A7C6":"0.43","U_A7C5":"0.01","F_A1C5":"4","S_A2C2":"4","U_A23C4":"1","S_A22C4":"6","U_A12C3":"0","N_5":"2","S_A3C6":"0.22","S_A23C2":"4","A_23":"Toronto, Canada","U_A11C2":"0","U_A23C6":"0.01","S_A14C2":"4","U_A6C5":"0.1","U_A21C1":"0","U_A22C1":"0","S_A11C1":"3","U_A18C6":"0.01","U_A17C1":"0","U_A3C3":"0","Title":"2026 Water Supply Vulnerabilities Index (WSVI) - Source Water Quality","GraphPercentagesBox":"1","U_A5C4":"1","S_A19C6":"0.17","U_A3C2":"0","U_A24C4":"0.1","U_A19C5":"0.1","S_A7C1":"4","U_A6C3":"0","U_A7C4":"0","S_A20C5":"1.3","U_A5C3":"0","U_A18C4":"0.1","S_A1C2":"4","U_A5C2":"0","U_A3C4":"0","A_21":"Singapore","S_A18C4":"5.5","S_A8C3":"3","S_A24C2":"4","U_A5C1":"0","S_A2C1":"4","S_A5C1":"2","U_A24C1":"0","U_A17C6":"0.01","S_A20C3":"3","U_A19C4":"1","S_A3C1":"4","C_2":"Total Nitrogen","S_A15C2":"3","S_A16C1":"4","U_A20C2":"0","A_12":"London, England","S_A11C3":"3","S_A5C2":"4","S_A17C2":"4","U_A2C4":"0.1","U_A4C2":"0","U_A20C4":"1","S_A8C1":"0","U_A4C5":"0.1","U_A4C6":"0.01","N_3":"1","U_A9C5":"0.1","C_5":"Nitrates","U_A16C2":"0","A_10":"Houston, Texas","U_A14C3":"0","S_A7C5":"0.75","S_A15C6":"0.17","N_2":"1","A_7":"Doha, Qatar","S_A17C6":"0.27","U_A7C3":"0","S_A15C4":"9","U_A23C3":"0","S_A11C4":"5","U_A14C1":"0","U_A14C6":"0.01","S_A8C6":"0.43","S_A10C5":"0.7","U_A21C2":"0","S_A10C1":"1","S_A24C3":"2","U_A20C3":"0","Description":"This is a sub-index for the Source Water Quality criterion in the 2026 WSVI.","U_A15C1":"0","U_A16C6":"0.01","Weighting Method Selector":"1","U_A22C3":"0","U_A2C3":"0","S_A20C1":"3","F_A0C2":"0","S_A5C4":"9","S_A4C3":"4","U_A16C1":"0","U_A19C2":"0","U_A6C2":"0","S_A24C6":"0.95","C_6":"Total Phosphorus","S_A1C1":"3","U_A10C2":"0","A_15":"Melbourne, Australia","U_A7C6":"0.01","U_A9C6":"0.1","S_A18C2":"4","S_A20C4":"6","U_A17C3":"0","S_A12C4":"9.5","S_A17C4":"9","U_A11C4":"0","U_A12C6":"0.1","S_A21C2":"3","F_A1C6":"0.95","F_A0C3":"0","S_A16C4":"5","U_A24C6":"0","S_A18C3":"4","S_A21C4":"6","C_4":"Dissolved Oxygen","S_A22C6":"0.2","F_A0C6":"0","U_A15C5":"0.01","U_A9C1":"0","U_A1C5":"1","N_1":"2","U_A3C6":"0.01","U_A22C6":"0.1","A_11":"Kuwait City, Kuwait","U_A7C1":"0","U_A11C1":"0","S_A24C5":"0.7","U_A22C5":"0.1","S_A1C3":"3","U_A3C5":"0.1","U_A20C1":"0","U_A21C4":"1","S_A2C3":"4","S_A19C5":"1.2","U_A21C3":"0","U_A12C4":"0.1","A_13":"Los Angeles, California","U_A16C4":"0","U_A21C5":"0.1","S_A18C1":"3","S_A19C1":"4","S_A16C6":"0.41","S_A13C5":"0.65","U_A14C5":"1","S_A14C1":"2","U_A1C1":"0","U_A2C1":"0","S_A20C2":"4","U_A6C1":"0","S_A13C4":"7","U_A2C5":"0.01","S_A9C2":"3"}
+						break;case '2026 WSVI - Source Water Quality sub-index':LS={"S_A6C4":"7.5","S_A10C2":"3","U_A8C5":"1","S_A12C3":"4","A_20":"Shanghai, China","U_A15C3":"0","S_A16C5":"1.6","A_18":"Riyadh, Saudi Arabia","U_A14C2":"0","U_A18C2":"0","U_A23C5":"1","S_A3C3":"3","U_A6C4":"0.1","U_A19C1":"0","U_A19C3":"0","S_A6C5":"0.7","S_A22C2":"4","U_A12C5":"0","N_6":"2","S_A16C3":"3","F_A1C4":"5","U_A11C3":"0","U_A15C4":"1","A_14":"Manchester, England","U_A23C1":"0","U_A15C6":"0.01","S_A22C5":"1.1","S_A8C2":"3","F_A0C1":"0","S_A5C6":"0.24","S_A6C2":"4","U_A13C3":"0","S_A11C2":"4","U_A24C3":"0","S_A12C2":"4","U_A13C4":"1","S_A2C6":"0.35","F_A0C4":"10.5","U_A13C1":"0","F_A1C1":"4","U_A5C5":"0.1","S_A1C5":"3","U_A8C2":"0","S_A22C1":"1","N_4":"3","S_A1C6":"0.38","S_A4C6":"0.55","U_A1C4":"1","S_A5C3":"3","S_A18C5":"0.8","S_A24C1":"0","S_A9C4":"5","S_A1C4":"7","U_A13C2":"0","S_A5C5":"1.3","S_A21C6":"0.2","S_A23C4":"9","S_A3C2":"4","S_A6C6":"0.18","S_A10C3":"2","A_3":"Berlin, Germany","S_A2C5":"0.75","U_A9C4":"0","S_A3C4":"10.5","S_A23C6":"0.19","U_A22C2":"0","U_A8C4":"0","S_A12C6":"0.6","S_A19C3":"3","U_A14C4":"1","U_A20C5":"0.1","U_A9C2":"0","S_A13C2":"3","U_A19C6":"0.01","S_A23C5":"1","U_A1C3":"0","S_A14C5":"3","U_A13C6":"0.1","A_17":"Paris, France","S_A23C1":"4","S_A9C1":"2","F_A1C3":"4","S_A21C1":"2","S_A6C3":"3","S_A17C1":"3","S_A8C4":"5","S_A21C5":"0.6","S_A15C1":"1","S_A9C3":"2","S_A7C4":"5","U_A12C2":"0","A_1":"Amsterdam, Holland","S_A21C3":"2","A_8":"Dubai, UAE","U_A18C1":"0","U_A9C3":"0","CriteriaNum":"6","S_A2C4":"5.2","A_6":"Dallas, Texas","S_A4C2":"4","U_A11C6":"0.01","A_2":"Bahrain","U_A10C1":"0","S_A12C1":"3","A_24":"Washington DC","U_A4C4":"0.1","S_A22C3":"1","U_A7C2":"0","S_A4C1":"4","A_4":"Brussels, Belgium","S_A15C5":"0.75","S_A13C6":"0.2","S_A10C4":"7","S_A14C6":"0.37","U_A8C1":"0","U_A18C3":"0","A_19":"Rome, Italy","U_A16C3":"0","U_A11C5":"0.01","A_5":"Copenhagen, Denmark","U_A23C2":"0","U_A20C6":"0.1","S_A20C6":"0.3","S_A15C3":"3","U_A17C2":"0","S_A14C3":"3","ShowWorkingBox":"1","U_A12C1":"0","U_A16C5":"0.1","S_A7C3":"4","S_A9C6":"0.3","U_A1C2":"0","Ranking Method Selector":"WSM","A_16":"Mexico City, Mexico","F_A0C5":"0","U_A15C2":"0","U_A5C6":"0.01","AlternativesNum":"24","U_A13C5":"0.01","C_3":"Electrical Conductivity","U_A10C3":"0","S_A12C5":"4","S_A4C5":"2.8","U_A24C2":"0","S_A4C4":"7.5","S_A14C4":"10","S_A8C5":"1","S_A17C5":"1.2","F_A1C2":"4","S_A11C5":"0.75","U_A4C3":"0","U_A21C6":"0.1","S_A17C3":"3","U_A22C4":"1","A_9":"Hong Kong","U_A2C2":"0","U_A2C6":"0.01","U_A10C4":"1","A_22":"Taipei, Taiwan","S_A6C1":"2","U_A4C1":"0","U_A10C5":"0.1","U_A10C6":"0.01","S_A9C5":"0.8","S_A19C4":"9","S_A11C6":"0.34","S_A19C2":"4","S_A13C1":"1","S_A16C2":"4","S_A18C6":"0.41","U_A18C5":"0.1","U_A6C6":"0.01","S_A3C5":"1.4","U_A17C5":"0.1","U_A8C6":"0.01","S_A13C3":"4","U_A24C5":"0.1","S_A7C2":"4","S_A24C4":"9.5","U_A1C6":"0.01","S_A10C6":"0.15","C_1":"BOD","U_A3C1":"0","S_A23C3":"3","U_A17C4":"1","U_A8C3":"0","S_A7C6":"0.43","U_A7C5":"0.01","F_A1C5":"4","S_A2C2":"4","U_A23C4":"1","S_A22C4":"6","U_A12C3":"0","N_5":"2","S_A3C6":"0.22","S_A23C2":"4","A_23":"Toronto, Canada","U_A11C2":"0","U_A23C6":"0.01","S_A14C2":"4","U_A6C5":"0.1","U_A21C1":"0","U_A22C1":"0","S_A11C1":"3","U_A18C6":"0.01","U_A17C1":"0","U_A3C3":"0","Title":"2026 Water Supply Vulnerabilities Index (WSVI) - Source Water Quality","GraphPercentagesBox":"1","U_A5C4":"1","S_A19C6":"0.17","U_A3C2":"0","U_A24C4":"0.1","U_A19C5":"0.1","S_A7C1":"4","U_A6C3":"0","U_A7C4":"0","S_A20C5":"1.3","U_A5C3":"0","U_A18C4":"0.1","S_A1C2":"4","U_A5C2":"0","U_A3C4":"0","A_21":"Singapore","S_A18C4":"5.5","S_A8C3":"3","S_A24C2":"4","U_A5C1":"0","S_A2C1":"4","S_A5C1":"2","U_A24C1":"0","U_A17C6":"0.01","S_A20C3":"3","U_A19C4":"1","S_A3C1":"4","C_2":"Total Nitrogen","S_A15C2":"3","S_A16C1":"4","U_A20C2":"0","A_12":"London, England","S_A11C3":"3","S_A5C2":"4","S_A17C2":"4","U_A2C4":"0.1","U_A4C2":"0","U_A20C4":"1","S_A8C1":"0","U_A4C5":"0.1","U_A4C6":"0.01","N_3":"1","U_A9C5":"0.1","C_5":"Nitrates","U_A16C2":"0","A_10":"Houston, Texas","U_A14C3":"0","S_A7C5":"0.75","S_A15C6":"0.17","N_2":"1","A_7":"Doha, Qatar","S_A17C6":"0.27","U_A7C3":"0","S_A15C4":"9","U_A23C3":"0","S_A11C4":"5","U_A14C1":"0","U_A14C6":"0.01","S_A8C6":"0.43","S_A10C5":"0.7","U_A21C2":"0","S_A10C1":"1","S_A24C3":"2","U_A20C3":"0","Description":"This is a sub-index for the Source Water Quality criterion in the 2026 WSVI.","U_A15C1":"0","U_A16C6":"0.01","Weighting Method Selector":"-Manual-","U_A22C3":"0","U_A2C3":"0","S_A20C1":"3","F_A0C2":"0","S_A5C4":"9","S_A4C3":"4","U_A16C1":"0","U_A19C2":"0","U_A6C2":"0","S_A24C6":"0.95","C_6":"Total Phosphorus","S_A1C1":"3","U_A10C2":"0","A_15":"Melbourne, Australia","U_A7C6":"0.01","U_A9C6":"0.1","S_A18C2":"4","S_A20C4":"6","U_A17C3":"0","S_A12C4":"9.5","S_A17C4":"9","U_A11C4":"0","U_A12C6":"0.1","S_A21C2":"3","F_A1C6":"0.95","F_A0C3":"0","S_A16C4":"5","U_A24C6":"0","S_A18C3":"4","S_A21C4":"6","C_4":"Dissolved Oxygen","S_A22C6":"0.2","F_A0C6":"0","U_A15C5":"0.01","U_A9C1":"0","U_A1C5":"1","N_1":"2","U_A3C6":"0.01","U_A22C6":"0.1","A_11":"Kuwait City, Kuwait","U_A7C1":"0","U_A11C1":"0","S_A24C5":"0.7","U_A22C5":"0.1","S_A1C3":"3","U_A3C5":"0.1","U_A20C1":"0","U_A21C4":"1","S_A2C3":"4","S_A19C5":"1.2","U_A21C3":"0","U_A12C4":"0.1","A_13":"Los Angeles, California","U_A16C4":"0","U_A21C5":"0.1","S_A18C1":"3","S_A19C1":"4","S_A16C6":"0.41","S_A13C5":"0.65","U_A14C5":"1","S_A14C1":"2","U_A1C1":"0","U_A2C1":"0","S_A20C2":"4","U_A6C1":"0","S_A13C4":"7","U_A2C5":"0.01","S_A9C2":"3"}
 						break;case '2026 WSVI - Tap Water Quality sub-index':LS={"S_A6C4":"99999","S_A10C2":"99999","S_A1C7":"544","U_A8C5":"0","S_A12C3":"2.3","A_20":"Shanghai, China","S_A11C7":"99999","U_A15C3":"0","S_A16C5":"99999","A_18":"Riyadh, Saudi Arabia","U_A14C2":"0","U_A13C7":"0","U_A18C2":"0","U_A23C5":"0","S_A3C3":"0.5","U_A6C4":"0","U_A19C1":"0","U_A19C3":"0","S_A4C7":"705","S_A6C5":"1.19","S_A22C2":"0.8","U_A12C5":"0.1","N_6":"2","S_A16C3":"99999","F_A1C4":"1","U_A11C3":"0","U_A4C7":"0","U_A15C4":"0","A_14":"Manchester, England","U_A15C6":"0","U_A23C1":"0","S_A22C5":"0.34","F_A0C1":"5","S_A8C2":"99999","S_A5C6":"0.0023","S_A6C2":"99999","U_A13C3":"0","S_A11C2":"99999","U_A24C3":"0","S_A12C2":"0.4","U_A13C4":"0","S_A2C6":"0.1","F_A0C4":"0.5","U_A13C1":"1","F_A1C1":"10","U_A5C5":"0","F_A0C7":"1250","S_A1C5":"9.08","S_A22C1":"1.7","N_4":"3","U_A12C7":"0","S_A1C6":"0.007","S_A4C6":"0.02","U_A1C4":"0","S_A18C5":"99999","S_A24C1":"0.4","S_A5C3":"0.025","U_A8C2":"0","S_A9C4":"0.05","S_A1C4":"0.01","U_A13C2":"0","S_A5C5":"4.2","S_A21C6":"0.03","S_A23C4":"0","S_A3C2":"0.5","S_A6C6":"0.017","S_A10C3":"15","A_3":"Berlin, Germany","S_A2C5":"2","U_A9C4":"0","S_A23C6":"0.006","S_A3C4":"0.1","U_A22C2":"0","U_A8C4":"0","S_A12C6":"0.71","S_A19C3":"2","U_A14C4":"0","U_A20C5":"0","U_A19C6":"0","F_A1C7":"2500","S_A13C2":"99999","U_A9C2":"0","S_A23C5":"0.51","U_A1C3":"0","S_A14C5":"2.83","U_A13C6":"0","A_17":"Paris, France","S_A23C1":"1.1","S_A6C7":"99999","S_A9C1":"1","F_A1C3":"5","S_A20C7":"99999","S_A21C1":"0.68","S_A17C7":"698","S_A21C7":"625","S_A17C1":"99999","S_A6C3":"0","S_A21C5":"4.07","S_A8C4":"99999","S_A15C1":"1","S_A9C3":"8","S_A7C4":"1","U_A12C2":"0","S_A8C7":"99999","A_1":"Amsterdam, Holland","S_A21C3":"0.5","A_8":"Dubai, UAE","U_A18C1":"0","U_A9C3":"0","CriteriaNum":"7","S_A2C4":"1","U_A22C7":"0","A_6":"Dallas, Texas","S_A4C2":"0.06","U_A11C6":"0","A_2":"Bahrain","U_A10C1":"0.1","S_A12C1":"1.3","A_24":"Washington DC","U_A4C4":"0","S_A22C3":"1.1","U_A7C2":"1","S_A4C1":"0.5","S_A23C7":"411","A_4":"Brussels, Belgium","S_A15C5":"0.54","S_A13C6":"99999","S_A10C4":"99999","U_A7C7":"0","S_A14C6":"0.0099","U_A8C1":"0","S_A2C7":"1800","U_A18C3":"0","A_19":"Rome, Italy","U_A11C5":"0","U_A16C3":"0","A_5":"Copenhagen, Denmark","S_A19C7":"896","U_A23C2":"0","U_A20C6":"0","S_A20C6":"99999","S_A15C3":"10","U_A17C2":"0","S_A14C3":"80.5","ShowWorkingBox":"1","U_A12C1":"0","U_A16C5":"0","S_A7C3":"5","U_A1C7":"0","S_A9C6":"0.016","U_A1C2":"0","Ranking Method Selector":"WSM","A_16":"Mexico City, Mexico","F_A0C5":"25","U_A15C2":"0","U_A5C6":"0","U_A5C7":"0","AlternativesNum":"24","U_A13C5":"0","C_3":"Lead\n(Pb μg/L | ppb)","U_A10C3":"0","U_A2C7":"1","S_A12C5":"32.5","S_A4C5":"22.7","U_A19C7":"0","U_A3C7":"0","U_A24C2":"0","S_A14C4":"0.13","S_A17C5":"36","S_A8C5":"99999","S_A4C4":"0.05","F_A1C2":"3","S_A11C5":"99999","U_A4C3":"0","U_A21C6":"0","S_A17C3":"99999","U_A22C4":"0","A_9":"Hong Kong","U_A2C2":"0","U_A2C6":"0","U_A10C4":"0","A_22":"Taipei, Taiwan","S_A6C1":"99999","U_A4C1":"0","S_A9C7":"238","U_A10C5":"0","U_A10C6":"0.1","S_A9C5":"12","S_A19C4":"99999","S_A11C6":"99999","S_A19C2":"2","S_A16C7":"99999","S_A13C1":"7","S_A16C2":"99999","U_A20C7":"0","S_A18C6":"99999","U_A18C5":"0","U_A6C6":"0","S_A3C5":"4.38","U_A17C5":"1","U_A8C6":"0","S_A13C3":"15","U_A24C5":"0","S_A7C2":"2","S_A24C4":"99999","U_A1C6":"0","S_A10C6":"0.3","C_1":"Arsenic\n(As μg/L | ppb)","U_A3C1":"0","S_A23C3":"6.8","U_A17C4":"0","U_A8C3":"0","U_A24C7":"0","S_A7C6":"0.035","U_A21C7":"0","U_A7C5":"0","F_A1C5":"50","S_A2C2":"5","U_A23C4":"0","S_A22C4":"0.03","U_A12C3":"0","N_5":"2","S_A23C2":"0.02","S_A3C6":"0.03","A_23":"Toronto, Canada","U_A11C2":"0","U_A23C6":"0","S_A14C2":"0.09","U_A6C5":"0","U_A18C6":"0","U_A21C1":"0","S_A11C1":"99999","U_A22C1":"0","U_A17C1":"0","U_A3C3":"0","Title":"2026 Water Supply Vulnerabilities Index (WSVI) - Tap Water Quality","GraphPercentagesBox":"1","U_A5C4":"0","S_A19C6":"0.1","U_A3C2":"0","U_A24C4":"0","U_A19C5":"0.1","S_A14C7":"134","S_A7C1":"2","U_A6C3":"0","U_A7C4":"0","S_A20C5":"99999","U_A5C3":"0","U_A9C7":"0","U_A18C4":"0","S_A1C2":"0.02","U_A5C2":"0","U_A3C4":"0","A_21":"Singapore","S_A18C4":"99999","S_A18C7":"99999","S_A24C2":"99999","U_A5C1":"0","S_A2C1":"50","U_A16C7":"0","S_A10C7":"99999","S_A3C7":"1040","S_A5C1":"0.8","S_A8C3":"99999","U_A17C6":"0","U_A24C1":"0","S_A20C3":"99999","U_A18C7":"0","S_A3C1":"0.39","U_A19C4":"0","C_2":"Cadmium\n(Cd μg/L | ppb)","S_A15C2":"0.2","S_A16C1":"99999","U_A20C2":"0","A_12":"London, England","S_A11C3":"99999","S_A5C2":"0.005","S_A17C2":"99999","U_A2C4":"0","U_A4C2":"0","U_A20C4":"0","S_A8C1":"99999","U_A4C5":"0","U_A4C6":"0","N_3":"3","U_A23C7":"0","U_A9C5":"0","C_5":"Nitrate (NO₃⁻\nmg/L | ppm)","U_A14C3":"0","A_10":"Houston, Texas","U_A16C2":"0","S_A15C7":"130","S_A7C5":"1","S_A15C6":"0.047","N_2":"3","A_7":"Doha, Qatar","S_A17C6":"99999","U_A23C3":"0","S_A15C4":"0.3","U_A6C7":"0","U_A7C3":"0","S_A11C4":"99999","U_A15C7":"0","U_A14C1":"0","U_A14C6":"0","S_A8C6":"99999","N_7":"1","C_7":"Conductivity (uS/cm @20-25°C)","S_A10C5":"1.4","U_A21C2":"0","S_A10C1":"6.7","S_A7C7":"99999","S_A24C3":"35.9","BarChartSortBox":"1","U_A20C3":"0","Description":"This is a sub-index for the Tap Water Quality criterion in the 2026 WSVI.\nWhere statistics are unavailable, 99999 was inserted to symbolise this, which is mathematically equivalent or entering the worst threshold.","U_A15C1":"0","U_A16C6":"0","U_A10C7":"0","Weighting Method Selector":"-Manual-","U_A22C3":"0","U_A2C3":"0","S_A20C1":"99999","F_A0C2":"1.5","S_A5C4":"0.001","S_A4C3":"0.3","U_A16C1":"0","U_A19C2":"1","U_A6C2":"0","S_A12C7":"625","S_A24C6":"99999","C_6":"Nitrite (NO₂⁻\nmg/L | ppm)","S_A1C1":"1.24","U_A10C2":"0","A_15":"Melbourne, Australia","U_A7C6":"0","U_A9C6":"0","S_A18C2":"99999","S_A20C4":"99999","U_A17C3":"0","S_A12C4":"0.07","S_A17C4":"99999","U_A11C4":"0","U_A12C6":"0","S_A21C2":"0.2","F_A1C6":"0.5","F_A0C3":"2.5","U_A8C7":"0","S_A16C4":"99999","U_A24C6":"0","S_A18C3":"99999","S_A21C4":"0.03","C_4":"Mercury\n(Hg μg/L | ppb)","S_A22C6":"0.3","F_A0C6":"0.25","U_A15C5":"0","U_A9C1":"0","U_A1C5":"0","N_1":"3","U_A22C6":"0.1","A_11":"Kuwait City, Kuwait","U_A7C1":"0","U_A3C6":"0","U_A11C1":"0","S_A24C5":"8.86","U_A17C7":"0","U_A22C5":"0","S_A1C3":"0.2","U_A3C5":"0","S_A24C7":"99999","U_A20C1":"0","S_A2C3":"10","S_A19C5":"37.9","U_A12C4":"0","U_A21C3":"0","A_13":"Los Angeles, California","U_A16C4":"0","U_A21C5":"0","S_A18C1":"99999","S_A19C1":"2.9","S_A5C7":"1010","U_A21C4":"0","U_A11C7":"0","S_A16C6":"99999","S_A13C5":"6.2","U_A14C7":"0","U_A14C5":"0","S_A14C1":"0.48","S_A13C7":"99999","S_A22C7":"99999","U_A1C1":"0","U_A2C1":"0","S_A20C2":"99999","U_A6C1":"0","S_A13C4":"99999","U_A2C5":"0","S_A9C2":"1"}
 						break;case '2017 Manual Weights & WSM':LS={"A_8":"A8","A_7":"A7","A_6":"A6","A_5":"A5","A_4":"A4","A_3":"A3","A_2":"A2","A_1":"A1","Ranking Method Selector":"WSM","C_9":"C9","C_8":"C8","C_7":"C7","C_6":"C6","C_5":"C5","C_4":"C4","C_3":"C3","C_2":"C2","C_1":"C1","F_A1C9":"0","F_A1C8":"0","F_A1C7":"0","F_A1C6":"0","F_A1C5":"0","F_A1C4":"0","F_A1C3":"0","F_A1C2":"0","F_A1C1":"0","F_A0C9":"10","F_A0C8":"10","F_A0C7":"10","F_A0C6":"10","F_A0C5":"10","F_A0C4":"10","F_A0C3":"10","F_A0C2":"10","F_A0C1":"10","S_A8C9":"2","S_A8C8":"1","S_A8C7":"2","S_A8C6":"3","S_A8C5":"3","S_A8C4":"3","S_A8C3":"3","S_A8C2":"1","S_A8C1":"1","S_A7C9":"2","S_A7C8":"2","S_A7C7":"3","S_A7C6":"3","S_A7C5":"1","S_A7C4":"2","S_A7C3":"3","S_A7C2":"2","S_A7C1":"1","S_A6C9":"2","S_A6C8":"1","S_A6C7":"1","S_A6C6":"3","S_A6C5":"3","S_A6C4":"2","S_A6C3":"2","S_A6C2":"2","S_A6C1":"2","S_A5C9":"1","S_A5C8":"2","S_A5C7":"3","S_A5C6":"1","S_A5C5":"3","S_A5C4":"3","S_A5C3":"2","S_A5C2":"1","S_A5C1":"1","S_A4C9":"1","S_A4C8":"2","S_A4C7":"2","S_A4C6":"1","S_A4C5":"2","S_A4C4":"1","S_A4C3":"3","S_A4C2":"2","S_A4C1":"2","S_A3C9":"2","S_A3C8":"1","S_A3C7":"3","S_A3C6":"2","S_A3C5":"3","S_A3C4":"1","S_A3C3":"2","S_A3C2":"2","S_A3C1":"2","S_A2C9":"2","S_A2C8":"2","S_A2C7":"3","S_A2C6":"3","S_A2C5":"3","S_A2C4":"3","S_A2C3":"3","S_A2C2":"2","S_A2C1":"2","S_A1C9":"1","S_A1C8":"1","S_A1C7":"3","S_A1C6":"2","S_A1C5":"2","S_A1C4":"3","S_A1C3":"1","S_A1C2":"2","S_A1C1":"1","AlternativesNum":"8","N_9":"1","N_8":"1","N_7":"1","N_6":"1","N_5":"1","N_4":"1","N_3":"1","N_2":"1","N_1":"2","Weighting Method Selector":"-Manual-","CriteriaNum":"9","Description":"Source: https://web.archive.org/web/20240611010826/https://ejurnal.stmik-budidarma.ac.id/index.php/ijics/article/download/528/513","Title":"2017 Manual Weights & WSM","ShowWorkingBox":1,"UncertaintiesBox":0}
 						break;case '2020 AHP & WPM':LS={"A_6":"Model 6","A_5":"Model 5","A_4":"Model 4","A_3":"Model 3","A_2":"Model 2","A_1":"Model 1","Ranking Method Selector":"WPM","C_7":"Color","C_6":"Brand","C_5":"Screen Size","C_4":"RAM","C_3":"Operating System","C_2":"Hard Disk Capacity","C_1":"Processor","F_A1C7":"0","F_A1C6":"0","F_A1C5":"0","F_A1C4":"0","F_A1C3":"0","F_A1C2":"0","F_A1C1":"0","F_A0C7":"9","F_A0C6":"9","F_A0C5":"7","F_A0C4":"7","F_A0C3":"9","F_A0C2":"9","F_A0C1":"7","S_A6C7":"3","S_A6C6":"5","S_A6C5":"7","S_A6C4":"5","S_A6C3":"5","S_A6C2":"3","S_A6C1":"5","S_A5C7":"9","S_A5C6":"9","S_A5C5":"7","S_A5C4":"7","S_A5C3":"9","S_A5C2":"9","S_A5C1":"7","S_A4C7":"9","S_A4C6":"2","S_A4C5":"3","S_A4C4":"3","S_A4C3":"9","S_A4C2":"5","S_A4C1":"3","S_A3C7":"5","S_A3C6":"7","S_A3C5":"7","S_A3C4":"7","S_A3C3":"9","S_A3C2":"5","S_A3C1":"7","S_A2C7":"3","S_A2C6":"3","S_A2C5":"7","S_A2C4":"5","S_A2C3":"5","S_A2C2":"9","S_A2C1":"7","S_A1C7":"3","S_A1C6":"9","S_A1C5":"5","S_A1C4":"5","S_A1C3":"3","S_A1C2":"3","S_A1C1":"5","AlternativesNum":"6","D_R7C6":"5","N_R7C6":"1","D_R7C5":"7","N_R7C5":"1","D_R7C4":"9","N_R7C4":"1","D_R7C3":"3","N_R7C3":"1","D_R7C2":"5","N_R7C2":"1","D_R7C1":"9","N_R7C1":"1","D_R6C5":"3","N_R6C5":"1","D_R6C4":"3","N_R6C4":"1","D_R6C3":"1","N_R6C3":"3","D_R6C2":"2","N_R6C2":"1","D_R6C1":"7","N_R6C1":"1","D_R5C4":"2","N_R5C4":"1","D_R5C3":"1","N_R5C3":"3","D_R5C2":"1","N_R5C2":"3","D_R5C1":"2","N_R5C1":"1","D_R4C3":"1","N_R4C3":"5","D_R4C2":"1","N_R4C2":"3","D_R4C1":"3","N_R4C1":"1","D_R3C2":"3","N_R3C2":"1","D_R3C1":"7","N_R3C1":"1","D_R2C1":"5","N_R2C1":"1","Weighting Method Selector":"AHP","CriteriaNum":"7","Description":"Source: https://doi.org/10.14488/BJOPM.2020.017","Title":"2020 AHP & WPM","ShowWorkingBox":1,"UncertaintiesBox":0}
