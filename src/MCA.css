@@ -12,6 +12,7 @@
 	body:has(#ComparisonIndexBox:not(:checked)) :is(#ComparisonIndexTable,#ComparisonGraphLayout){display:none}
 	#ComparisonGraphLayout{ display:flex; flex-direction:column; align-items:flex-start; gap:10px; width:500px; margin-top:32px; flex:none }
 	#ComparisonGraphLayout>button{margin:0}
+
 	#ComparisonSVG{display:block;width:100%;height:auto}
 	body:has(#ComparisonIndexBox:is(:hover,:focus)) :is(
 		#ComparisonIndexTitle,
@@ -21,6 +22,17 @@
 		#ComparisonGraphLayout>button,
 		#ComparisonSVG
 	){color:yellowgreen;border-color:yellowgreen}
+	#ComparisonSVG text{font-family:Arial,sans-serif;font-size:12px}
+	#ComparisonSVG .Axis{stroke:purple;stroke-width:1}
+	#ComparisonSVG .EqualityLine{stroke:gold;stroke-width:1;stroke-dasharray:5 5}
+	#ComparisonSVG .BestFitLine{stroke-width:2}
+	#ComparisonSVG .PointGuide{stroke:purple;stroke-width:1;stroke-dasharray:3 3;visibility:hidden}
+	#ComparisonSVG .PointValue{visibility:hidden}
+	#ComparisonSVG circle{fill:purple;cursor:pointer}
+	#ComparisonSVG circle:hover{fill:aqua;stroke:black;stroke-width:2}
+	#ComparisonSVG circle:is(:focus,.PointFocus){fill:yellowgreen;stroke:black;stroke-width:2;outline:none}
+	#ComparisonSVG .XAxisLabel,#ComparisonSVG .YAxisLabel{font-weight:normal}
+
 	#RanksTableLayout tbody tr.MatchingRowHover>td{box-shadow:inset 0 0 0 9999px rgba(128,0,128,.04)}
 	#RanksTableLayout :is(#RanksTable,#ComparisonIndexTable) thead th{height:32pt}
 	#RanksTable th:nth-child(4),#ComparisonIndexTable th:nth-child(-n+2){padding-inline:4pt;white-space:nowrap}
@@ -40,8 +52,8 @@
 	#Weights-Table>tfoot>tr:last-child>td:not(:first-child){ font-size:0 }
 	#Weights-Table>tfoot>tr:last-child>td:not(:first-child)::after{ content:attr(data-display); font-size:10pt }
 	tfoot{background-color:white}
-	#ScoresTable{margin-bottom:1em}
-	#Weights-Table tfoot td:not(:first-child),#RanksTable>tbody,#NormalisedScoresTable>tbody{background-color:rgba(255,255,0,0.11);font-size:10pt}
+	#StatsTable{margin-bottom:1em}
+	#Weights-Table tfoot td:not(:first-child),#RanksTable>tbody,#NormalisedTable>tbody{background-color:rgba(255,255,0,0.11);font-size:10pt}
 	#CorrelationBoundaries{display:flex;align-items:flex-end}
 	#CorrelationBoundaries div{padding:4pt;text-align:center}
 	#CorrelationBoundaries input{align-self:flex-end;width:3em;height:fit-content;margin-bottom:3pt;text-align:center}
@@ -53,8 +65,20 @@
 	#CorrelationGraphLayout>button{position:absolute;left:0;width:250px;margin:0}
 	#Export-SVG-Graph-Button{top:0}
 	/* #Export-PNG-Graph-Button{top:42px} */
+
 	#CorrelationFullScreenButton{top:44px}
 	#CorrelationSVG{display:block;width:500px;max-width:calc(100% - 266px);height:auto;aspect-ratio:1;margin:0 0 0 266px}
+	#CorrelationSVG text{ font-family:Arial,sans-serif; font-size:12px }
+	#CorrelationSVG .Axis{ stroke:purple; stroke-width:1 }
+	#CorrelationSVG .EqualityLine{ stroke:gold; stroke-width:1; stroke-dasharray:5 5 }
+	#CorrelationSVG .BestFitLine{ stroke-width:2 }
+	#CorrelationSVG .PointGuide{ stroke:purple; stroke-width:1; stroke-dasharray:3 3; visibility:hidden }
+	#CorrelationSVG .PointValue{ visibility:hidden }
+	#CorrelationSVG circle{ fill:purple; cursor:pointer }
+	#CorrelationSVG circle:hover{ fill:aqua; stroke:black; stroke-width:2 }
+	#CorrelationSVG circle:is(:focus,.PointFocus){ fill:yellowgreen; stroke:black; stroke-width:2; outline:none }
+	#CorrelationSVG .XAxisLabel,#CorrelationSVG .YAxisLabel{ font-weight:normal }
+
 	#Bar-Chart .HoverLabel{font-family:Arial,sans-serif;font-size:12px}
 	#CorrelationBoundaries:has(#Reset-Correlation-Boundaries:is(:hover,:focus)) input{border-color:red;color:red}
 	#CorrelationBoundaries input:hover{border-color:aqua}
@@ -65,6 +89,9 @@
 	td:first-child{background-color:rgb(242,239,248);color:purple;overflow:visible;position:sticky;inset-inline-start:0}
 	#Bar-Chart{display:block;height:auto;margin-inline:0 auto}
 	#Bar-Chart .Axis{stroke:purple;stroke-width:1}
+	#MCA_Flowchart{display:block;width:750px;max-width:100%;height:auto;margin:0;border:0}
+	#MCA_Flowchart text{font-family:Calibri,Calibri_MSFontService,sans-serif;font-size:46px}
+
 	/* SVG appearance is embedded in the graph so it is retained when exported. */
 
 	#AutoGenExplanation{width:6in;position:relative}
@@ -86,32 +113,32 @@
 	body:has(#AutoGenUncertaintiesButton:is(:hover,:focus)) [id^=U_]:placeholder-shown{border-color:yellowgreen}
 	#UncertaintyButtons{display:none}
 	#UncertaintiesBox:checked~#UncertaintyButtons{display:inline}
-	body:has(#UncertaintiesLabel:is(:hover,:focus-visible),#UncertaintiesBox:is(:hover,:focus)) #ScoresTable tbody td:not(:first-child){color:yellowgreen}
+	body:has(#UncertaintiesLabel:is(:hover,:focus-visible),#UncertaintiesBox:is(:hover,:focus)) #StatsTable tbody td:not(:first-child){color:yellowgreen}
 	body:has(#UncertaintiesLabel:is(:hover,:focus-visible),#UncertaintiesBox:is(:hover,:focus)) #UncertaintyButtons button{color:yellowgreen;border-color:yellowgreen}
 	body:has(#UncertaintiesLabel:is(:hover,:focus-visible),#UncertaintiesBox:is(:hover,:focus)) [id^=U_]{color:yellowgreen;border-color:yellowgreen}
 	body:has(#ShowWorkingLabel:is(:hover,:focus),#ShowWorkingBox:is(:hover,:focus)) :is(#RanksTable td:nth-child(2),#RanksTable td:nth-child(3),#Working){color:yellowgreen;border-color:yellowgreen}
 	body:has(#AutoGenerateBestAndWorstScores:is(:hover,:focus))
-	#ScoresTable>tfoot input:placeholder-shown{border-color:yellowgreen}
+	#StatsTable>tfoot input:placeholder-shown{border-color:yellowgreen}
 
 /* IDs & Classes */
 	body:has(#DeleteCriteriaButton:is(:hover,:focus)) [class^=C_],body:has(#DeleteAlternativesButton:is(:hover,:focus)) [class^=A_]{color:red;border-color:red}
-	body:has(#CriteriaSlider + .➖:is(:hover,:focus)) :is(#Weights-Table,#ScoresTable) tr > :last-child{
+	body:has(#CriteriaSlider + .➖:is(:hover,:focus)) :is(#Weights-Table,#StatsTable) tr > :last-child{
 		color:red;
 		border-color:red;
 		outline:1px solid red;
 		outline-offset:-1px
 	}
-	body:has(#CriteriaSlider + .➖:is(:hover,:focus)) :is(#Weights-Table,#ScoresTable) tr > :last-child :is(input,textarea){
+	body:has(#CriteriaSlider + .➖:is(:hover,:focus)) :is(#Weights-Table,#StatsTable) tr > :last-child :is(input,textarea){
 		color:red;
 		border-color:red
 	}
-	body:has(#AlternativesSlider + .➖:is(:hover,:focus)) #ScoresTable tbody>tr:last-child>td{
+	body:has(#AlternativesSlider + .➖:is(:hover,:focus)) #StatsTable tbody>tr:last-child>td{
 		color:red;
 		border-color:red;
 		outline:1px solid red;
 		outline-offset:-1px
 	}
-	body:has(#AlternativesSlider + .➖:is(:hover,:focus)) #ScoresTable tbody>tr:last-child :is(input,textarea){
+	body:has(#AlternativesSlider + .➖:is(:hover,:focus)) #StatsTable tbody>tr:last-child :is(input,textarea){
 		color:red;
 		border-color:red
 	}
@@ -167,7 +194,6 @@
 	}
 
 /* < > Tags */
-	object{display:block;width:750px;max-width:100%} /*  */
 
 	/* Making sure the first column of every <table> is of equal width. It looks more organised to see the criteria columns directly on top of each other. */
 	table tr>:first-child{ width:3cm; min-width:3cm; max-width:3cm }
