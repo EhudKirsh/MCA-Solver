@@ -3,10 +3,11 @@
 
 console.time('Upload')
 let RankingFrame=0,ScoreScale=1
+location.protocol!='file:'&&document.querySelectorAll('.🡓').forEach(Element=>Element.hidden=false)
 
 // Statistics functions:
 	// The inputs X and Y of the below functions are arrays of x and y values
-	,PearsonCorrelation=(X,Y)=>{// Coefficient 'r': 1 ≥ r ≥ -1
+	const PearsonCorrelation=(X,Y)=>{// Coefficient 'r': 1 ≥ r ≥ -1
 		const n=X.length
 		if(n<2)return-Infinity // to prevent error in the console when used in some apps that may not accept NaN
 		let Σx=0,Σy=0,Σx2=0,Σy2=0,Σxy=0
@@ -94,7 +95,7 @@ let RankingFrame=0,ScoreScale=1
 	,CorrelationFunctionCheckbox=gEBID('Correlation-function-checkbox')
 	,LowModerateBoundary=gEBID('Low-Moderate-Boundary'),ModerateHighBoundary=gEBID('Moderate-High-Boundary')
 	,RestCorrelationBoundaries=gEBID('Reset-Correlation-Boundaries')
-
+	
 // Delete <button> functions():
 	,DeleteValues=Inputs=>Inputs.forEach(Input=>Input.value='')
 	,DeleteTextContents=Spans=>Spans.forEach(Span=>Span.textContent='')
@@ -1546,6 +1547,7 @@ let RankingFrame=0,ScoreScale=1
 			;['STD_EV','Entropy'].includes(WeightingMethod)&&Weighting()
 			// console.timeEnd('ARollCall')
 		}
+
 // Event Listeners:
 	// Upload.addEventListener & function():
 		,HideFlowCols=()=>{
