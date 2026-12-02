@@ -3,7 +3,8 @@
 		{
 			"name": "Kirsh, Ehud",
 			"orcid": "0009-0003-8688-6155",
-			"affiliation": "University of Strathclyde"
+			"affiliation": "University of Strathclyde",
+			"type": "Researcher"
 		}
 	],
 	"title": "Multi-Criteria Analysis (MCA) Solver",
@@ -19,11 +20,6 @@
 			"identifier": "https://doi.org/10.5281/zenodo.24536602",
 			"relation": "isRequiredBy",
 			"resource_type": "dataset"
-		},
-		{
-			"identifier": "https://github.com/EhudKirsh/MCA-Solver",
-			"relation": "isSupplementedBy",
-			"resource_type": "software"
 		}
 	],
 	"keywords": [
