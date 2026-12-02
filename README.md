@@ -1,6 +1,8 @@
 # Multi-Criteria Analysis (MCA) Solver
 The Multi-Criteria Analysis (MCA) Solver is a self-contained offline web app for computing MCA indices.
 <br>Feel free to check it out here at GitHub Pages before deciding on downloading it.
+<br><br>Zenodo record:
+<br>[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24734885.svg)](https://doi.org/10.5281/zenodo.24734885)
 
 # Features:
 <ul>
