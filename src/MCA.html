@@ -61,10 +61,6 @@
 			<!-- May Do: Combine the 3 export buttons and choose the file format in the OS file manager popup window. -->
 			<!-- May Do: Import data from a .svg graph, since it already has most of the data. -->
 			<!-- <button id='🖨️'></button> --> <!-- May Do: enable some print functionality that's better than the default Ctrl+P -->
-			<br><br><u>Data formats:</u> TSV is recommended for compact spreadsheet-compatible files. CSV offers wider compatibility, but can add a bit of byte size over TSV when using commas which will require quotation marks escape characters.
-			<br>JSON is heavier than both TSV and CSV in byte size, but it is the format of localStorage which is useful for backups, DevTools editing and creating demos.
-
-			<br><p id='CSV Explanation' class='ButtonHoverableMessage'>Exports all saved MCA inputs as UTF-8 tabular data. Tabs, commas, quotation marks and line breaks inside values are preserved using quotation marks.</p>
 
 			<br><button type='button'id='Reset-App-Button'>🔄 Delete all the data</button><br><br>
 			Index Title: <input type='text'id='Title'placeholder='Index Title'>
@@ -104,8 +100,8 @@
 					<tbody></tbody>
 					<tfoot><tr><td>Best<br>Threshold</td></tr><tr><td>Worst<br>Threshold</td></tr></tfoot>
 				</table>
-
-				<label id='ShowWorkingLabel' for='ShowWorkingBox'>Show the normalised specifications / statistics?</label>
+				From this point onwards, parenthesised units and ranges are omitted from criterion names because the values are normalised. E.g. "Affordability (10³ m³/Capita·Year)" appears as "Affordability".
+				<br><label id='ShowWorkingLabel' for='ShowWorkingBox'>Show the normalised specifications / statistics?</label>
 				<input id='ShowWorkingBox' type='checkbox' role='switch' checked>
 				<div id='Working'>
 					<table id='NormalisedTable'>
@@ -146,9 +142,6 @@
 		<hr>
 		<h2>Outputs</h2>
 			<h3>Criteria Correlations Matrix</h3>
-			These are the correlations between the scores of each criterion.<br>If the scores between any two criteria correlate too strongly,
-				<br>it raises the concern that they both measure a very similar or even the same indicator.
-			<br><br>
 			Correlation function: <label id='CorrelationFunctionLabel' for='Correlation-function-checkbox'>Use Spearman's ρ instead of Pearson's r?</label>
 			<input id='Correlation-function-checkbox'type='checkbox'> Currently using: <p id='Selected_correlation_function'></p>
 			<br><br>
@@ -212,9 +205,7 @@
 					<g id='CorrelationSVGContents'></g>
 				</svg>
 			</div>
-			<br>Hover over or click any cell in the Criteria Correlations Matrix to see it in the Criteria Correlations Normalised Graph.
 			<br><br>Hover over or click any point in the graph to see its name of its case study at the top-left and data normalised (and raw stat in brackets) near the axis.
-			<br><br>This graph removes round brackets () from the names of criteria when making them into the axis titles to remove mentions of their raw units to not be confusing, since this graph is normalised. E.g. "Soil Moisture Content (%)" will appear as "Soil Moisture Content".
 
 			<h3>Scores & Ranks</h3>
 			<div id='RankingMethodControls'>
@@ -352,11 +343,11 @@
 						</math>
 						<br>This is an absolute ranking method, meaning that alternatives score between 0 and 1, or 0% and 100% and may be ranked even if there's only a single alternative. Case studies that get the worst possible value for any criterion get a score of 0 for all criteria due to a multiplication by 0.
 						<br><br><u class='Purple'>Recommended Use</u><br>
-						Typically not recommended, as it produces great uncertainties compared to WSM, though it is simple and allows for absolute ranking. If you want to completely eliminate case studies that fail on even a single criteria, WPM can be used to calculate a score of 0 for those.
+						Typically not recommended, as it produces great uncertainties compared to WSM, though it is simple and allows for absolute ranking. If you want to completely eliminate case studies that fail on even a single criterion, WPM can be used to calculate a score of 0 for those.
 					</p>
 					<p id='PROMETHEE1Explanation' class='HoverableMessage'>
 						<u class='Purple'>Preference Ranking Organization Method for Enrichment of Evaluations (PROMETHEE) 1</u><br>
-						Compares each alternative to another in complex normalised matrices. This is a relative outranking method, meaning scores compare only relative to each other, not to any boundaries.
+						Compares each alternative to another in normalised matrices. This is a relative outranking method, meaning scores compare only relative to each other, not to any boundaries.
 						<br><br><u class='Purple'>Recommended Use</u><br>
 						Use to compare a few alternatives, with more than one alternative required. Avoid using it with many alternatives where the matrices take substantially longer to calculate, or when comparing against a benchmark aim.
 					</p>
