@@ -1,9 +1,9 @@
 # v1.0.1
-
 ### Fixes: 
 - Cells in the NormalisedTable were empty when some demos were selected.
 - The Backspace ⌫ and Delete keys didn't work on the CriteriaNum and AlternativesNum inputs.
 - Updated the WPM uncertainty example in the documentation with updated data of the WSVI.
+- Replaced `let` with `const` in places that were clearly meant for `const`.
 - Grammatical mistakes.
 
 ### Added:
