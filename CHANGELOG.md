@@ -4,6 +4,7 @@
 - Cells in the NormalisedTable were empty when some demos were selected.
 - The Backspace ⌫ and Delete keys didn't work on the CriteriaNum and AlternativesNum inputs.
 - Updated the WPM uncertainty example in the documentation with updated data of the WSVI.
+- Grammatical mistakes.
 
 ### Added:
 - 🔗 URL to the GitHub repo: "Source: https://github.com/EhudKirsh/MCA-Solver".
