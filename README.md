@@ -15,7 +15,7 @@ The Multi-Criteria Analysis (MCA) Solver is a self-contained offline web app for
 	<li><ins>Shows the working for validation:</ins> Presents a table of normalised </li>
 	<li><ins>💾🔄 No 'Run' and 'Save' buttons:</ins> Auto-runs and auto-saves.</li>
 	<li><ins>Synced input fields:</ins> Changing the name of any criterion or case study automatically updates it everywhere in the app. Updating a numerator or denominator in an AHP matrix syncs its mirrored number on the other side of the diagonal.</li>
-	<li><ins>📁 Import & Export data:</ins> The user inputs and the generated outputs by the MCA Solver can be exported and imported as <code>.tsv</code>, <code>.csv</code> and <code>.json</code>.</li>
+	<li><ins>📁 Import & Export data:</ins> The user inputs and the generated outputs by the MCA Solver can be exported and imported as <code>.tsv</code>, <code>.csv</code> and <code>.json</code>. TSV is recommended for compact spreadsheet-compatible files. CSV offers wider compatibility, but can add a bit of byte size over TSV when using commas which will require quotation marks escape characters. JSON is heavier than both TSV and CSV in byte size, but it is the format of localStorage which is useful for creating demos.</li>
 	<li><ins>Demos:</ins> Features a dropdown list of examples of MCA indices from the literature, including the tables, graphs and bar charts shown below.</li>
 </ul>
 
@@ -81,7 +81,7 @@ WSM uncertainty equation:<br><br>
 <img src="images/WSM uncertainty.png" width="40%" alt='- This is an alt text for a missing "WSM uncertainty.png" -'>
 
 WPM uncertainty equation:<br><br>
-<img src="images/WPM uncertainty.png" width="40%" alt='- This is an alt text for a missing "WPM uncertainty.png" -'>
+<img src="images/WPM uncertainty.png" width="45%" alt='- This is an alt text for a missing "WPM uncertainty.png" -'>
 
 ΔW is zero because weights aren't determined with real-world measurement tools like the statistics S. Uncertainties are caused by inaccuracies in real-world measurement tools. Therefore, the parts of the uncertainty equations that are multiplied by ΔW are cancelled out.
 
